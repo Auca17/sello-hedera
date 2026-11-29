@@ -4,7 +4,7 @@ import express from 'express';
 import cors from 'cors';
 import { assertTestnet } from './config.js';
 import {
-  getConfig, createArtwork, listArtworks, verify, sellArtwork, transferArtwork, getStats, getMetadata, HttpError,
+  getConfig, createArtwork, listArtworks, verify, sellArtwork, transferArtwork, getStats, getActivity, getEarnings, getMetadata, HttpError,
 } from './service.js';
 import { labelPng, labelPdf, verifyUrlFor } from './labels.js';
 
@@ -45,6 +45,8 @@ app.post('/api/artworks/:serial/sell', wrap(async (req, res) => {
 app.post('/api/artworks/:serial/transfer', wrap(async (req, res) => {
   res.json(await exclusive(() => transferArtwork(req.params.serial, req.body || {})));
 }));
+app.get('/api/activity', wrap(async (req, res) => res.json(await getActivity(Number.parseInt(req.query.limit, 10) || 20))));
+app.get('/api/earnings', wrap(async (_req, res) => res.json(await getEarnings())));
 app.get('/api/stats', wrap(async (_req, res) => res.json(await getStats())));
 app.get('/api/verify/:tokenId/:serial', wrap(async (req, res) => {
   const data = await verify(req.params.tokenId, req.params.serial, { viewer: req.get('x-forwarded-for')?.split(',')[0].trim() || req.ip });

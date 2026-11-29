@@ -1,7 +1,7 @@
 // Application use cases: combine Hedera writes (hedera.js) with Mirror Node reads (mirror.js).
 import crypto from 'node:crypto';
 import { demoAccounts, publicAccount, txUrl, toMirrorTxId, HASHSCAN, operator, ARTIST_NAME } from './config.js';
-import { mintArtwork, sell, giftTransfer, currentOwner, tokenId, submitEvent } from './hedera.js';
+import { mintArtwork, sell, giftTransfer, currentOwner, tokenId, submitEvent, PRIMARY_PLATFORM_FEE_PCT } from './hedera.js';
 import { checkOfficial } from './registry.js';
 
 const FALLBACK_FEE_HBAR = 5;
@@ -337,4 +337,62 @@ async function verifyForeign(tokenIdStr, serial) {
     registry: registry || { official: false },
     hashscan: { token: `${HASHSCAN}/token/${tokenIdStr}/${serial}` },
   };
+}
+
+const tsToIso = (ts) => new Date(Number(String(ts).split('.')[0]) * 1000).toISOString();
+
+/** Latest curated events on the HCS topic, newest first. */
+export async function getActivity(limit = 20) {
+  const tid = process.env.TOKEN_ID;
+  const events = curated((await topicEvents(process.env.TOPIC_ID)).filter((e) => e.tokenId === tid));
+  const idx = await artworkIndex(events);
+  return {
+    events: events.slice(-Math.min(Math.max(limit, 1), 50)).reverse().map((e) => ({
+      type: e.type,
+      serial: e.serial,
+      title: idx.get(e.serial)?.title || null,
+      imageUrl: idx.get(e.serial)?.imageUrl || null,
+      from: e.from ? aliasOf(e.from) : null,
+      to: e.to ? aliasOf(e.to) : null,
+      priceHbar: e.priceHbar ?? null,
+      consensusTimestamp: e.consensusTimestamp,
+      hashscanUrl: e.txId ? txUrl(e.txId) : `${HASHSCAN}/topic/${process.env.TOPIC_ID}`,
+    })),
+  };
+}
+
+/** Artist income over time: 97 % of primary sales + HTS royalties/fallback fees read from the Mirror Node. */
+export async function getEarnings() {
+  const tid = process.env.TOKEN_ID;
+  const artistId = demoAccounts().artist.id.toString();
+  const events = curated((await topicEvents(process.env.TOPIC_ID)).filter((e) => e.tokenId === tid));
+  const idx = await artworkIndex(events);
+  const feeEvents = events.filter((e) => ROYALTY_EVENTS.has(e.type));
+  const txs = await Promise.all(feeEvents.map((e) => getTransaction(toMirrorTxId(e.txId)).catch(() => null)));
+  const royaltyByTx = new Map(feeEvents.map((e, i) => [e.txId, Number(assessedTo(txs[i], artistId)) / 1e8]));
+
+  let cumulative = 0;
+  let royalties = 0;
+  let primary = 0;
+  const points = [];
+  for (const e of events) {
+    let amount = 0;
+    let kind;
+    if (e.type === 'SALE') {
+      amount = (e.priceHbar * (100 - Number(PRIMARY_PLATFORM_FEE_PCT))) / 100;
+      kind = 'primary';
+      primary += amount;
+    } else if (ROYALTY_EVENTS.has(e.type)) {
+      amount = royaltyByTx.get(e.txId) || 0;
+      kind = 'royalty';
+      royalties += amount;
+    } else continue;
+    if (!amount) continue;
+    cumulative += amount;
+    points.push({
+      ts: tsToIso(e.consensusTimestamp), kind, amountHbar: amount, cumulativeHbar: Math.round(cumulative * 1e8) / 1e8,
+      title: idx.get(e.serial)?.title || null, serial: e.serial,
+    });
+  }
+  return { artist: ARTIST_NAME, totalHbar: cumulative, royaltiesHbar: royalties, primaryHbar: primary, points };
 }
