@@ -1,81 +1,132 @@
-# Guion del pitch · Sello (3 minutos)
+# Guion del pitch · Sello
 
-> Abrir **https://sello-hedera.vercel.app/pitch** en pantalla completa (tecla **F**), avanzar con **→**.
-> Tener abiertas en otras pestañas: `/artista`, `/obra/0.0.11655320/10` y HashScan de la reventa de Zonda: https://hashscan.io/testnet/transaction/0.0.11655314@1795913123.266026981
-> Tiempos aproximados entre corchetes. Total: ~3:00.
+**Equipo:** Augustus Rufino · Nahuel Quiroga · Julia Morandini — estudiantes de Informática.
+**Duración objetivo:** ~3:30 (versión corta de 3:00 al final).
+**Soporte:** https://sello-hedera.vercel.app/pitch en pantalla completa (tecla **F**, avanzar con **→**).
+
+**Pestañas abiertas antes de empezar:**
+1. `/pitch`
+2. Certificado original: https://sello-hedera.vercel.app/obra/0.0.11655320/10
+3. Reventa en HashScan: https://hashscan.io/testnet/transaction/0.0.11655314@1795913123.266026981
+4. Certificado falso: https://sello-hedera.vercel.app/obra/0.0.11655686/1
+5. (Opcional) `/artista` para certificar en vivo
+
+**Reparto de voces:** 🅰 Augustus · 🅽 Nahuel · 🅹 Julia (cámbienlo como les quede cómodo).
 
 ---
 
-## 1 · Portada [0:00 – 0:10]
-**Diapositiva:** "Sello."
+## 1 · Apertura — el gancho [0:00 – 0:15] · 🅰
+**Slide:** Portada "Sello."
 
-> "Hola, somos [EQUIPO]. Esto es **Sello**: certificados vivos para obras de arte. Cada vez que tu obra cambia de manos, cobrás."
+> "Imagínense que pintan un cuadro, lo venden en una feria de Mendoza por 40 dólares… y dos años después alguien lo revende a 400. ¿Cuánto cobra la artista de esa reventa? **Cero.**
+> Somos Augustus, Nahuel y Julia, estudiantes de Informática, y hicimos **Sello**: certificados vivos para obras de arte. **Cada vez que tu obra cambia de manos, cobrás.**"
 
-## 2 · Problema [0:10 – 0:35]
-**Diapositiva:** "El arte se revende."
+## 2 · El problema [0:15 – 0:45] · 🅰
+**Slide:** "El arte se revende."
 
-> "En Mendoza hay cientos de artistas que venden en ferias y galerías: pintura, cerámica, textiles. Tienen tres problemas.
-> Uno: **las falsificaciones**. El comprador no tiene cómo saber si la obra es original.
-> Dos: cuando la obra **se revende**, a veces al doble, la artista **no cobra nada**. El derecho de participación existe en papel, pero en la práctica nadie lo cobra.
-> Tres: el certificado en papel **se pierde y se falsifica**."
+> "El mercado del arte físico tiene tres problemas que nadie resolvió para el artista chico:
+> **Uno, las falsificaciones.** En una feria o una galería, el comprador no tiene forma de saber si la obra es original.
+> **Dos, la reventa.** Cuando una obra se revalúa, toda la ganancia queda en manos de quien la revende. En Argentina existe el derecho de participación del artista sobre las reventas, pero en la práctica un artista independiente **nunca lo cobra**: no se entera, no puede rastrearlo y no puede hacerlo cumplir.
+> **Tres, el certificado de papel.** Se pierde, se falsifica y no dice quién es el dueño hoy."
 
-## 3 · Solución [0:35 – 0:55]
-**Diapositiva:** "Tres pasos. Sin confiar en nadie."
+## 3 · La solución [0:45 – 1:05] · 🅽
+**Slide:** "Tres pasos. Sin confiar en nadie."
 
-> "Con Sello, la artista certifica su obra y se crea un NFT en Hedera. Pega una etiqueta QR atrás del cuadro. Y desde ahí, **cada reventa le paga a la artista automáticamente**. No lo garantizamos nosotros: lo garantiza la red."
+> "Sello lo resuelve en tres pasos.
+> **Uno:** la artista certifica la obra y se crea un NFT en Hedera, que es su certificado digital.
+> **Dos:** pega una etiqueta QR atrás del cuadro o en la base de la cerámica. Cualquiera la escanea y ve si es original, quién es el dueño y toda su historia.
+> **Tres:** cada vez que la obra se revende, **la regalía le llega a la artista automáticamente**. No la cobramos nosotros, no hay que confiar en nadie: **la cobra la red.**"
 
-## 4 · Demo en vivo [0:55 – 1:50]  ← el momento clave
-**Diapositiva:** "Escaneá con tu celular." (QR grande)
+## 4 · Demo en vivo [1:05 – 1:55] · 🅽  ← el momento clave
+**Slide:** "Escaneá con tu celular." (QR grande)
 
-> "Escaneen el QR con el celular." *(esperar 3 segundos)*
-> "Esta es **Zonda**, de Lucía Ferrer. **Obra original certificada**, **colección oficial** registrada en un contrato inteligente, y abajo está toda su historia: la certificó la artista, la compró Galería Andes por 40 HBAR, y se la revendió a Martín por 90.
-> Y acá está la clave: **la artista ya cobró 9 HBAR de regalía** por esa reventa. Nadie le tuvo que pagar a mano."
+> "Los invito a escanear el QR con el celular." *(esperar 3 segundos)*
+> *(pestaña 2)* "Esta es **Zonda**, de Lucía Ferrer. Arriba: **obra original certificada** y **colección oficial**, verificada en un contrato inteligente. Abajo, su historia: la certificó la artista, la compró Galería Andes por 40 HBAR y la revendió a un coleccionista por 90.
+> Y acá está lo importante: **la artista ya cobró 9 HBAR de regalía** por esa reventa, sin que nadie le pague a mano."
+> *(pestaña 3, HashScan)* "Y esto no está en nuestra base de datos: es la transacción real en Hedera. En **una sola transacción** el comprador paga, el NFT cambia de dueño y la red separa el 10 % para la artista."
 
-*(Si hay tiempo y la conexión anda: pestaña `/artista` → certificar una obra en vivo → mostrar el certificado nuevo. Si no, saltear.)*
+*Opcional si hay buena conexión (+20 s):* pestaña 5 → certificar una obra en vivo → mostrar su certificado nuevo.
 
-> *(pestaña HashScan)* "Y esto no es nuestra base de datos: es la transacción en Hedera. En **una sola transacción** el comprador paga, el NFT cambia de dueño y Hedera le separa el 10 % a la artista."
+## 5 · Por qué Hedera — integración [1:55 – 2:15] · 🅹
+**Slide:** "La red hace el trabajo pesado."
 
-## 5 · Cómo usa Hedera [1:50 – 2:10]
-**Diapositiva:** "La red hace el trabajo pesado."
+> "Usamos cuatro servicios de Hedera, y cada uno cumple una función real:
+> **Token Service**: un NFT por obra con **regalía nativa**. No escribimos un contrato para cobrar regalías: lo hace la red. Y si alguien intenta pasar la obra sin pagar, Hedera igual le cobra 5 HBAR para la artista.
+> **Consensus Service**: el historial inmutable de cada obra, y también cuenta cada verificación.
+> **Smart Contract**: el registro oficial de colecciones, que es nuestra defensa contra falsificaciones.
+> **Mirror Node**: cualquiera verifica gratis, sin cuenta y sin confiar en nosotros."
 
-> "Usamos **Hedera Token Service** para los NFTs con **regalía nativa**: no tuvimos que escribir un contrato para cobrar regalías, lo hace la red. Si alguien intenta pasarla sin pagar, Hedera igual le cobra 5 HBAR para la artista.
-> **Consensus Service** guarda el historial inmutable. Un **smart contract** registra las colecciones oficiales. Y la **Mirror Node** permite que cualquiera verifique gratis."
+## 6 · Antifalsificación [2:15 – 2:30] · 🅹
+**Slide:** "El nombre se copia."
 
-## 6 · Antifalsificación [2:10 – 2:25]
-**Diapositiva:** "El nombre se copia."
+> "¿Y si alguien crea un NFT trucho con el mismo nombre? Lo probamos: creamos una colección falsa llamada igual, 'Sello · Lucía Ferrer'." *(pestaña 4)* "Al escanearla: **Certificado NO oficial**, en rojo. **El nombre se puede copiar; el registro en la red, no.**"
 
-> "¿Y si alguien crea un NFT trucho con el mismo nombre? Lo hicimos. Mismo nombre, 'Sello · Lucía Ferrer'. Al escanearlo: **Certificado NO oficial**, en rojo. El nombre se copia; el registro on-chain no."
+## 7 · Usuarios reales [2:30 – 2:45] · 🅹
+**Slide:** "Para quién es."
 
-## 7 · Tracción [2:25 – 2:35]
-**Diapositiva:** "Esto ya pasó. En Hedera."
+> "Tenemos tres usuarios claros:
+> **Artistas y artesanos** — pintores, ceramistas, textiles, ilustradores — que venden en ferias, galerías e Instagram y hoy no cobran reventas.
+> **Compradores y coleccionistas**, que quieren saber que lo que compran es original.
+> **Galerías y ferias**, que necesitan certificar catálogos completos y dar confianza.
+> [COMPLETAR SOLO SI ES CIERTO: 'Hablamos con N artistas/galerías de Mendoza y nos dijeron…'.]
+> Nuestro siguiente paso es un **piloto con una feria o galería de Mendoza**: certificar su catálogo y medir cuántas reventas pasan por Sello."
 
-> "Todo esto está corriendo hoy en testnet: [leer los números de la pantalla] obras certificadas, reventas y regalías pagadas, todo verificable."
+## 8 · Modelo de negocio [2:45 – 3:00] · 🅰
+**Slide:** "Cobramos cuando funciona."
 
-## 8 · Modelo de negocio [2:35 – 2:50]
-**Diapositiva:** "Cobramos cuando funciona."
+> "El modelo es simple y está alineado con la artista: **ganamos cuando ella gana**.
+> **3 dólares por certificado**, con la etiqueta QR incluida.
+> **3 % en la primera venta y 1 % en cada reventa**, cobrados automáticamente en la misma transacción. Eso ya está implementado.
+> Para galerías, **plan mensual de 49 dólares**, y para ferias, **199 por evento**, con un **widget** que pegan en su web para mostrar la verificación en vivo.
+> Y del lado de los costos, cada operación en Hedera cuesta **una fracción de centavo de dólar**, así que el margen es real."
 
-> "El modelo: 3 dólares por certificado, 3 % en la primera venta y 1 % en cada reventa, automático en la misma transacción. Y para galerías y ferias, planes mensuales con un **widget** que pegan en su web. Cada transacción en Hedera nos cuesta una fracción de centavo, así que el margen es real."
+## 9 · Escalabilidad [3:00 – 3:15] · 🅽
+**Slide:** "Escala sin romperse."
 
-## 9 · Próximos pasos + cierre [2:50 – 3:00]
-**Diapositivas:** "Esto recién empieza." → cierre
+> "¿Escala? Sí, por diseño:
+> **Técnicamente**, Hedera procesa miles de transacciones por segundo con fees fijos en dólares, y nuestra app **no tiene base de datos**: Hedera es la fuente de verdad, así que el server es liviano y sin estado. Hoy corre serverless.
+> **Como negocio**, el modelo se replica: una colección por artista, el widget para galerías, y el mismo producto sirve para cerámica, textiles o etiquetas de vino. Arrancamos en Mendoza, después Argentina y Latinoamérica."
 
-> "Lo que sigue: wallets reales con HashPack, pago en pesos y alianzas con galerías y ferias de Mendoza.
+## 10 · Reputación técnica [3:15 – 3:25] · 🅽
+**Slide:** "No nos creas: verificalo."
+
+> "Todo lo que mostramos se puede verificar: el código es **abierto en GitHub**, el contrato inteligente es público, y cada transacción está en HashScan.
+> Tenemos un **test de punta a punta contra la red real** que comprueba los montos exactos —97/3 en la primera venta, 20 y 2 HBAR de regalía en la reventa, 5 de fallback— y **19 tests unitarios**. Las claves privadas nunca llegan al navegador."
+
+## 11 · Equipo + cierre [3:25 – 3:40] · 🅰
+**Slides:** "El equipo" → cierre
+
+> "Somos **Augustus Rufino, Nahuel Quiroga y Julia Morandini**, estudiantes de Informática. Lo que sigue: wallets reales con HashPack, pago en pesos y el piloto con galerías mendocinas.
 > **Cada vez que esta obra cambie de manos, la artista cobra. Sin intermediarios, sin confiar en nadie.** Gracias."
 
 ---
 
-## Preguntas probables del jurado (respuestas cortas)
-Las respuestas completas están en **/faq**.
+## Versión corta (3:00)
+Recortar: la demo opcional en vivo, la sección 10 (dejar una frase: "todo es verificable en HashScan y el código es abierto") y achicar la 9 a una frase ("sin base de datos, Hedera es la fuente de verdad; se replica por artista y por galería").
 
-- **¿Y si venden por fuera de Sello?** La regalía está en el NFT, no en nuestra web: cualquier transferencia con pago la cobra. Sin pago, Hedera cobra 5 ℏ de fallback.
-- **¿Y si arrancan la etiqueta?** El QR solo apunta al certificado público; el dueño real está en Hedera. Una etiqueta copiada muestra al dueño verdadero.
-- **¿Quién tiene las claves?** En la demo, cuentas custodiadas en testnet. El próximo paso son wallets reales (HashPack / WalletConnect). Lo decimos de frente.
-- **¿Por qué Hedera?** Regalías nativas sin contrato, fees fijos y bajísimos en dólares, finalidad en segundos y un log ordenado (HCS).
-- **¿Qué pasa si Sello desaparece?** El NFT, las regalías y el historial siguen en Hedera; se verifican en HashScan.
+## Lo que es real y lo que es próximo paso (no mezclar en el pitch)
+| Implementado hoy (testnet) | Próximo paso |
+|---|---|
+| NFT por obra, regalía nativa 10 % + 1 %, fallback 5 ℏ | Wallets reales (HashPack / WalletConnect) |
+| Comisión 3 % en primera venta, en la misma transacción | Pago en pesos (on-ramp) |
+| Historial y contador de verificaciones en HCS | Metadata en IPFS |
+| Smart contract de registro oficial + detección de falsas | Multi-artista con alta autoservicio |
+| Widget y badge para galerías, PDF de certificado | Planes pagos y cobro real |
+| Cuentas demo custodiadas por el server | Piloto con galería o feria de Mendoza |
+
+## Preguntas probables del jurado
+Respuestas completas en **/faq**.
+- **¿Y si venden por fuera de Sello?** La regalía vive en el NFT, no en nuestra web: cualquier transferencia con pago la cobra. Sin pago, Hedera cobra 5 ℏ de fallback para la artista.
+- **¿Y si arrancan o copian la etiqueta?** El QR solo apunta al certificado público; el dueño real está en Hedera. Una etiqueta copiada muestra al dueño verdadero, no al vendedor.
+- **¿Quién tiene las claves?** En la demo, cuentas custodiadas en testnet; lo decimos de frente. Próximo paso: wallets reales.
+- **¿Por qué Hedera y no otra red?** Regalías nativas sin escribir contratos, fees fijos y muy bajos en dólares, finalidad en segundos y un log ordenado con HCS.
+- **¿Qué pasa si Sello desaparece?** El NFT, las regalías y el historial siguen en Hedera y se verifican en HashScan.
+- **¿Cómo consiguen los primeros usuarios?** Ferias y galerías: cada una trae decenas de artistas. Por eso el plan B2B y el widget.
 
 ## Checklist antes de salir
-- [ ] `/pitch` abierto en pantalla completa, probado con →.
+- [ ] `/pitch` en pantalla completa, probado con →.
 - [ ] Celular con buena señal para mostrar el escaneo.
-- [ ] Pestañas: `/obra/0.0.11655320/10`, `/obra/0.0.11655686/1` (falsa), HashScan de la reventa.
-- [ ] Video de respaldo grabado por si falla la conexión.
+- [ ] Pestañas 2, 3 y 4 abiertas y cargadas.
+- [ ] Video de respaldo de la demo grabado.
+- [ ] Ensayado con cronómetro al menos una vez (objetivo 3:30).
 - [ ] Formulario enviado antes de las 23:59.
