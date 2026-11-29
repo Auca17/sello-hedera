@@ -1,8 +1,10 @@
 node_modules/
 .env
 data/*.json
-PRD.md
+/PRD.md
 *.log
 
 .vercel
 .env*
+.atl/
+.env.local

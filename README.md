@@ -27,7 +27,9 @@ royalty**, enforced by Hedera Token Service instead of trust.
 3. **Verify:** the page reads the current owner, the full history and the royalties paid from the **Mirror Node** and **HCS**.
 4. **Primary sale:** the NFT and the HBAR move in **one atomic transfer**: 97% to the artist and a 3% platform fee.
 5. **Resale:** the NFT and the HBAR move in one transfer, and the **native HTS royalty fee** takes 10% for the artist and 1% for Sello automatically.
-6. Every event (MINT / SALE / RESALE) is appended to an **HCS topic** as an immutable provenance log.
+6. **Unpaid transfer (gift / off-market):** with no HBAR in the transaction, HTS charges the royalty **fallback fee (5 ℏ)** to the receiver and pays it to the artist. Nobody can move a certified piece and skip the artist.
+7. **Public gallery** (`/galeria`) with impact stats (pieces, resales, royalties paid, Hedera events), all read from Hedera.
+8. Every event (MINT / SALE / RESALE / TRANSFER) is appended to an **HCS topic** as an immutable provenance log.
 
 ## Hedera usage
 | Service | Usage |
@@ -50,7 +52,8 @@ royalty**, enforced by Hedera Token Service instead of trust.
 npm install
 cp .env.example .env      # set OPERATOR_ID / OPERATOR_KEY from https://portal.hedera.com (testnet)
 npm run setup             # creates demo accounts, HCS topic and the royalty NFT collection (idempotent)
-npm run e2e               # mint -> sale 100 ℏ -> resale 200 ℏ, asserts royalties via Mirror Node
+npm run fund              # tops up the demo buyers to 300 ℏ (run before a live demo)
+npm run e2e               # fund + mint -> sale 100 ℏ -> resale 200 ℏ -> unpaid transfer, asserts fees via Mirror Node
 npm start                 # http://localhost:3000
 ```
 Pages: `/` (home) · `/artista` (certify and list pieces) · `/obra/:tokenId/:serial` (QR verification) ·
@@ -61,6 +64,7 @@ Pages: `/` (home) · `/artista` (certify and list pieces) · `/obra/:tokenId/:se
 - The artist received exactly 97 ℏ from the primary sale and the platform received 3 ℏ.
 - On the resale, HTS automatically charged **20 ℏ royalty to the artist** (10% of 200) and 2 ℏ to the platform.
 - The HCS topic holds MINT → SALE → RESALE in consensus order.
+- On an unpaid transfer, HTS charged the **5 ℏ fallback fee** to the receiver for the artist.
 - The script prints the HashScan link of every transaction.
 
 ## Honest limitations (MVP)
