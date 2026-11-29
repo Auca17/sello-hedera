@@ -1,0 +1,55 @@
+# Sello API contract
+
+All JSON. Base: same origin as the web app. Express serves `public/` statically.
+Ownership and money are always read from the Hedera Mirror Node, never stored locally.
+
+## GET /api/config
+```json
+{
+  "network": "testnet",
+  "tokenId": "0.0.123",
+  "topicId": "0.0.456",
+  "hashscanBase": "https://hashscan.io/testnet",
+  "accounts": [
+    { "key": "artist", "alias": "Lucía Ferrer (artista)", "accountId": "0.0.1001" },
+    { "key": "buyerA", "alias": "Galería Andes", "accountId": "0.0.1002" },
+    { "key": "buyerB", "alias": "Martín (coleccionista)", "accountId": "0.0.1003" }
+  ],
+  "platform": { "alias": "Sello", "accountId": "0.0.999" }
+}
+```
+
+## POST /api/artworks
+Body: `{ "title": "string", "technique": "string", "year": 2025, "size": "60x80 cm", "imageUrl": "https://..." }`
+Result 201: `{ "artworkId": "abc123", "tokenId": "0.0.123", "serial": 4, "txId": "0.0.999@1700000000.123456789", "hashscanUrl": "https://hashscan.io/testnet/transaction/...", "verifyUrl": "https://host/obra/0.0.123/4" }`
+Errors 400: `{ "error": "message in Spanish" }`
+
+## GET /api/artworks
+Result: `{ "artworks": [ { "artworkId", "tokenId", "serial", "title", "technique", "year", "size", "imageUrl", "createdAt", "owner": { "accountId", "alias", "key" }, "status": "artist" | "sold" | "resold" } ], "royaltiesTotalHbar": 20 }`
+
+## POST /api/artworks/:serial/sell
+Body: `{ "to": "buyerA" | "buyerB", "priceHbar": 100 }` (integer 1–10000). The seller is the current owner.
+Result 200: `{ "type": "SALE" | "RESALE", "txId", "hashscanUrl", "from": {...account}, "to": {...account}, "priceHbar": 100, "split": { "sellerHbar": 89, "artistRoyaltyHbar": 10, "platformHbar": 1 } }`
+
+## GET /api/verify/:tokenId/:serial
+Result 200:
+```json
+{
+  "found": true,
+  "artwork": { "title", "technique", "year", "size", "imageUrl", "artist": "Lucía Ferrer" },
+  "tokenId": "0.0.123", "serial": 4,
+  "owner": { "accountId": "0.0.1003", "alias": "Martín (coleccionista)", "key": "buyerB" },
+  "timeline": [
+    { "type": "MINT" | "SALE" | "RESALE", "from": "alias", "to": "alias", "priceHbar": 100, "txId": "...", "hashscanUrl": "...", "consensusTimestamp": "1700000000.000000001" }
+  ],
+  "royaltiesPaidHbar": 20,
+  "hashscan": { "token": "https://hashscan.io/testnet/token/0.0.123/4", "topic": "https://hashscan.io/testnet/topic/0.0.456" }
+}
+```
+Not found: 404 `{ "found": false }`.
+
+## GET /m/:artworkId
+HIP-412 metadata JSON (name, description, image, type, properties).
+
+## GET /api/artworks/:serial/label.png and /api/artworks/:serial/label.pdf
+QR label pointing at `${PUBLIC_BASE_URL}/obra/:tokenId/:serial`.
