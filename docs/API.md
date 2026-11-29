@@ -53,3 +53,14 @@ HIP-412 metadata JSON (name, description, image, type, properties).
 
 ## GET /api/artworks/:serial/label.png and /api/artworks/:serial/label.pdf
 QR label pointing at `${PUBLIC_BASE_URL}/obra/:tokenId/:serial`.
+
+## POST /api/artworks/:serial/transfer  (new)
+Transfer WITHOUT payment (gift / off-market deal). HTS charges the royalty **fallback fee (5 ℏ)** to the
+receiver automatically and pays it to the artist, so even an "unpaid" transfer cannot skip the artist.
+Body: `{ "to": "buyerA" | "buyerB" }`. Only when the current owner is NOT the artist (the artist uses /sell).
+Result 200: `{ "type": "TRANSFER", "txId", "hashscanUrl", "from": {...account}, "to": {...account}, "fallbackFeeHbar": 5 }`
+Errors 400: `{ "error": "message in Spanish" }`.
+Timeline events in /api/verify may now include `"type": "TRANSFER"` (priceHbar null). Royalties include fallback fees.
+
+## GET /api/stats  (new)
+`{ "artworks": 3, "sales": 2, "resales": 1, "transfers": 0, "volumeHbar": 300, "royaltiesHbar": 20, "platformHbar": 5, "topicMessages": 7 }`
