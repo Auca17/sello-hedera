@@ -1,0 +1,25 @@
+{
+  "name": "sello",
+  "version": "0.1.0",
+  "description": "Living NFT certificates for physical artworks on Hedera, with automatic resale royalties.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "setup": "node scripts/setup.js",
+    "e2e": "node scripts/e2e.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@hiero-ledger/sdk": "^2.91.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pdfkit": "^0.21.0",
+    "qrcode": "^1.5.4"
+  }
+}
