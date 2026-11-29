@@ -73,6 +73,18 @@ npm start                 # http://localhost:3000
 Pages: `/` (home) · `/artista` (certify and list pieces) · `/obra/:tokenId/:serial` (QR verification) ·
 `/obra/:tokenId/:serial/vender` (demo sale panel). The API is documented in [`docs/API.md`](docs/API.md).
 
+## Testing
+```bash
+npm test        # 19 unit tests (node:test): config, Mirror Node fee parsing, royalty math, QR labels. No network, no HBAR.
+npm run e2e     # end-to-end on Hedera testnet (spends test HBAR): mint -> sale -> resale -> unpaid transfer, asserts exact amounts
+```
+
+## Deploy (Vercel)
+1. `npm i -g vercel && vercel link`
+2. Add the variables from your `.env` to the project: `HEDERA_NETWORK, OPERATOR_ID, OPERATOR_KEY, ARTIST_ID, ARTIST_KEY, BUYER_A_ID, BUYER_A_KEY, BUYER_B_ID, BUYER_B_KEY, TOKEN_ID, TOPIC_ID, REGISTRY_ID, PUBLIC_BASE_URL` (`vercel env add NAME production`).
+3. `vercel deploy --prod`. `api/index.js` runs the Express app as one serverless function; `public/` is served statically (see `vercel.json`).
+A `Dockerfile` is also included for any container host (`docker build -t sello . && docker run --env-file .env -p 3000:3000 sello`).
+
 ## What `npm run e2e` proves
 - Buyer B owns the NFT after the resale.
 - The artist received exactly 97 ℏ from the primary sale and the platform received 3 ℏ.
