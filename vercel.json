@@ -24,6 +24,10 @@
       "destination": "/galeria.html"
     },
     {
+      "source": "/galerias",
+      "destination": "/galerias.html"
+    },
+    {
       "source": "/obra/:tokenId/:serial/vender",
       "destination": "/vender.html"
     },

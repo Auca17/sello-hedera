@@ -74,6 +74,7 @@ app.use(express.static(publicDir));
 const page = (file) => (_req, res) => res.sendFile(path.join(publicDir, file));
 app.get('/artista', page('artista.html'));
 app.get('/galeria', page('galeria.html'));
+app.get('/galerias', page('galerias.html'));
 app.get('/obra/:tokenId/:serial/vender', page('vender.html'));
 app.get('/obra/:tokenId/:serial', page('obra.html'));
 

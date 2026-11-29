@@ -5,7 +5,7 @@ import { mintArtwork, sell, giftTransfer, currentOwner, tokenId, submitEvent } f
 import { checkOfficial } from './registry.js';
 
 const FALLBACK_FEE_HBAR = 5;
-import { topicEvents, getTransaction, assessedTo, listNfts, getNft } from './mirror.js';
+import { topicEvents, getTransaction, assessedTo, listNfts, getNft, getToken } from './mirror.js';
 
 // Recently minted artworks, so they appear before the Mirror Node catches up.
 const recent = new Map();
@@ -176,7 +176,8 @@ const pendingVerifies = new Map();
 
 export async function verify(tokenIdStr, serialStr, { viewer } = {}) {
   const serial = Number.parseInt(serialStr, 10);
-  if (tokenIdStr !== process.env.TOKEN_ID || !Number.isInteger(serial) || serial < 1) return null;
+  if (!/^0.0.d+$/.test(tokenIdStr) || !Number.isInteger(serial) || serial < 1) return null;
+  if (tokenIdStr !== process.env.TOKEN_ID) return verifyForeign(tokenIdStr, serial);
   const registryPromise = checkOfficial(tokenIdStr);
   const serialEvents = (await topicEvents(process.env.TOPIC_ID)).filter((e) => e.tokenId === tokenIdStr && e.serial === serial);
   const mirrorVerifies = serialEvents.filter((e) => e.type === 'VERIFY');
@@ -308,5 +309,32 @@ export async function getStats() {
     royaltiesHbar: await royaltiesFor(events, null),
     platformHbar: Number(platformRoyalties + primaryFees) / 1e8,
     topicMessages: all.length,
+  };
+}
+
+/**
+ * A certificate from ANOTHER collection: if the NFT exists on Hedera but its collection is not in the
+ * SelloRegistry smart contract, it is flagged as counterfeit (even if it copies the artist's name).
+ */
+async function verifyForeign(tokenIdStr, serial) {
+  const [token, nft, registry] = await Promise.all([
+    getToken(tokenIdStr).catch(() => null),
+    getNft(tokenIdStr, serial).catch(() => null),
+    checkOfficial(tokenIdStr),
+  ]);
+  if (!token || token.type !== 'NON_FUNGIBLE_UNIQUE' || !nft || nft.deleted) return null;
+  if (registry?.official) return null; // Another official Sello collection: not served by this instance yet.
+  return {
+    found: true,
+    counterfeit: true,
+    tokenId: tokenIdStr,
+    serial,
+    tokenName: token.name,
+    owner: ownerView(nft.account_id),
+    artwork: null,
+    timeline: [],
+    royaltiesPaidHbar: 0,
+    registry: registry || { official: false },
+    hashscan: { token: `${HASHSCAN}/token/${tokenIdStr}/${serial}` },
   };
 }

@@ -7,6 +7,10 @@ async function get(path) {
   return res.json();
 }
 
+export async function getToken(tokenId) {
+  return get(`/tokens/${tokenId}`);
+}
+
 export async function getNft(tokenId, serial) {
   return get(`/tokens/${tokenId}/nfts/${serial}`);
 }
