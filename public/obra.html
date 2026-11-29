@@ -44,6 +44,42 @@
         <text x="40" y="51" text-anchor="middle" font-family="Georgia, serif" font-size="7" letter-spacing="1.5" fill="#6b1f3a">HEDERA</text>
       </svg>`;
 
+    const EYE_SVG = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>`;
+
+    const SHIELD_SVG = `
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M12 2l8 3.5v5.5c0 5-3.4 8.6-8 11-4.6-2.4-8-6-8-11V5.5L12 2z"/>
+        <path d="M8.5 12l2.5 2.5 4.5-5"/>
+      </svg>`;
+
+    const WARN_SVG = `
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M12 3l10 17H2L12 3z"/>
+        <path d="M12 10v4M12 17.5v.5"/>
+      </svg>`;
+
+    function registryHtml(r) {
+      if (!r) return "";
+      if (r.official === true) {
+        const contract = r.hashscanUrl
+          ? `<a href="${Sello.esc(r.hashscanUrl)}" target="_blank" rel="noopener">${Sello.esc(r.contractId || "contrato inteligente")}</a>`
+          : Sello.esc(r.contractId || "");
+        return `<div class="registry registry-ok">${SHIELD_SVG}<div>
+          Colección oficial de ${Sello.esc(r.artist || "la artista")} · registrada en contrato inteligente ${contract}
+        </div></div>`;
+      }
+      if (r.official === false) {
+        return `<div class="registry registry-warn">${WARN_SVG}<div>
+          Esta colección NO está en el registro oficial de Sello. Desconfiá de esta obra.
+        </div></div>`;
+      }
+      return "";
+    }
+
     function serialFmt(serial) {
       return "N.º " + String(serial).padStart(4, "0");
     }
@@ -104,14 +140,19 @@
       if (d.hashscan && d.hashscan.topic) {
         links.push(`<a class="btn btn-secondary" href="${Sello.esc(d.hashscan.topic)}" target="_blank" rel="noopener">Registro HCS</a>`);
       }
+      const verifyCount = typeof d.verifications === "number"
+        ? `<p class="verify-count rise">${EYE_SVG} Verificada ${Sello.hbar(d.verifications)} veces</p>`
+        : "";
       main.innerHTML = `
         <div class="badge badge-ok rise"><span class="mark">✓</span> Obra original certificada</div>
+        ${verifyCount}
         <div class="cert rise rise-2"><div class="cert-inner">
           ${SEAL_SVG}
           <div class="cert-head">
             <span class="cert-kicker">Certificado de autenticidad</span>
             <span class="cert-serial">${serialFmt(params.serial)}</span>
           </div>
+          ${registryHtml(d.registry)}
           ${img}
           <h1 style="font-size:32px">${Sello.esc(a.title || "Obra sin título")}</h1>
           <dl class="data-list">

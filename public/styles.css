@@ -393,6 +393,39 @@ input:focus, select:focus {
 }
 .callout .callout-text { color: var(--muted); font-size: 15px; margin-top: 6px; }
 
+/* ---------- Official registry & verification count ---------- */
+.registry {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border-radius: var(--radius);
+  border: 1px solid;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 0 0 24px;
+}
+.registry svg { flex-shrink: 0; margin-top: 2px; }
+.registry-ok {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  background: #f7edf1;
+}
+.registry-warn {
+  border-color: #9a5b00;
+  color: #7a4800;
+  background: #fbf1dc;
+}
+.verify-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+  margin: -16px 0 20px;
+}
+.verify-count svg { flex-shrink: 0; }
+
 /* ---------- Receipt-style split ---------- */
 .receipt {
   border: 1px solid var(--line);
