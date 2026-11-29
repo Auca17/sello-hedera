@@ -30,6 +30,7 @@ royalty**, enforced by Hedera Token Service instead of trust.
 5. **Resale:** the NFT and the HBAR move in one transfer, and the **native HTS royalty fee** takes 10% for the artist and 1% for Sello automatically.
 6. **Unpaid transfer (gift / off-market):** with no HBAR in the transaction, HTS charges the royalty **fallback fee (5 ℏ)** to the receiver and pays it to the artist. Nobody can move a certified piece and skip the artist.
 7. **Official origin (anti-counterfeit):** the certificate shows "Colección oficial · registrada en contrato inteligente" only when the `SelloRegistry` smart contract lists the collection. Otherwise it warns the buyer.
+   Live demo of a forged collection that copies the name: https://sello-hedera.vercel.app/obra/0.0.11655686/1 → "✗ Certificado NO oficial" (`npm run counterfeit`).
 8. **Verification counter:** every QR scan is logged as a `VERIFY` event on HCS (throttled), and the certificate shows "Verificada N veces".
 9. **Public gallery** (`/galeria`) with impact stats (pieces, resales, royalties paid, Hedera events), all read from Hedera.
 10. Every event (MINT / SALE / RESALE / TRANSFER / VERIFY) is appended to an **HCS topic** as an immutable provenance log.
@@ -45,6 +46,8 @@ royalty**, enforced by Hedera Token Service instead of trust.
 | **Mirror Node** | The verification page reads the owner, the topic events and `assessed_custom_fees` (royalties actually paid) |
 
 ## Business model
+See the B2B page: https://sello-hedera.vercel.app/galerias
+
 - Per-certificate fee for the artist or gallery (about USD 2–5, printed QR label included).
 - **3% platform fee on primary sales** (implemented: same atomic transaction).
 - **1% platform royalty on every resale** (implemented: native HTS custom fee). The artist gets 10%.
