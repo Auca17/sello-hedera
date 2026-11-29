@@ -15,7 +15,8 @@
     "seed": "node scripts/seed.js",
     "registry": "node scripts/deploy-registry.js",
     "counterfeit": "node scripts/counterfeit.js",
-    "e2e": "node scripts/fund.js && node scripts/e2e.js"
+    "e2e": "node scripts/fund.js && node scripts/e2e.js",
+    "test": "node --test test/"
   },
   "license": "MIT",
   "dependencies": {

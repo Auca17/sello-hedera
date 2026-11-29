@@ -24,6 +24,10 @@
       "destination": "/galeria.html"
     },
     {
+      "source": "/pitch",
+      "destination": "/pitch.html"
+    },
+    {
       "source": "/galerias",
       "destination": "/galerias.html"
     },
