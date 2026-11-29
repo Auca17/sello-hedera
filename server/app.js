@@ -47,7 +47,7 @@ app.post('/api/artworks/:serial/transfer', wrap(async (req, res) => {
 }));
 app.get('/api/stats', wrap(async (_req, res) => res.json(await getStats())));
 app.get('/api/verify/:tokenId/:serial', wrap(async (req, res) => {
-  const data = await verify(req.params.tokenId, req.params.serial);
+  const data = await verify(req.params.tokenId, req.params.serial, { viewer: req.get('x-forwarded-for')?.split(',')[0].trim() || req.ip });
   if (!data) return res.status(404).json({ found: false });
   res.json(data);
 }));

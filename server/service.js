@@ -1,7 +1,8 @@
 // Application use cases: combine Hedera writes (hedera.js) with Mirror Node reads (mirror.js).
 import crypto from 'node:crypto';
 import { demoAccounts, publicAccount, txUrl, toMirrorTxId, HASHSCAN, operator, ARTIST_NAME } from './config.js';
-import { mintArtwork, sell, giftTransfer, currentOwner, tokenId } from './hedera.js';
+import { mintArtwork, sell, giftTransfer, currentOwner, tokenId, submitEvent } from './hedera.js';
+import { checkOfficial } from './registry.js';
 
 const FALLBACK_FEE_HBAR = 5;
 import { topicEvents, getTransaction, assessedTo, listNfts, getNft } from './mirror.js';
@@ -155,15 +156,52 @@ export async function listArtworks() {
   return { artworks, royaltiesTotalHbar: await royaltiesFor(events, null) };
 }
 
-export async function verify(tokenIdStr, serialStr) {
+// One VERIFY event per viewer and certificate every 10 minutes (keeps HCS costs and spam down).
+const VERIFY_THROTTLE_MS = 10 * 60_000;
+const lastVerify = new Map();
+
+function shouldLogVerify(viewer, serial) {
+  if (!viewer) return false;
+  const key = `${viewer}|${serial}`;
+  const now = Date.now();
+  if (now - (lastVerify.get(key) || 0) < VERIFY_THROTTLE_MS) return false;
+  lastVerify.set(key, now);
+  if (lastVerify.size > 5000) lastVerify.clear();
+  return true;
+}
+
+const NON_TIMELINE = new Set(['HIDE', 'VERIFY']);
+// VERIFY events submitted by this instance, keyed by serial -> Set of ts (until the Mirror Node indexes them).
+const pendingVerifies = new Map();
+
+export async function verify(tokenIdStr, serialStr, { viewer } = {}) {
   const serial = Number.parseInt(serialStr, 10);
   if (tokenIdStr !== process.env.TOKEN_ID || !Number.isInteger(serial) || serial < 1) return null;
-  const events = (await topicEvents(process.env.TOPIC_ID)).filter((e) => e.tokenId === tokenIdStr && e.serial === serial && e.type !== 'HIDE');
+  const registryPromise = checkOfficial(tokenIdStr);
+  const serialEvents = (await topicEvents(process.env.TOPIC_ID)).filter((e) => e.tokenId === tokenIdStr && e.serial === serial);
+  const mirrorVerifies = serialEvents.filter((e) => e.type === 'VERIFY');
+  const indexed = new Set(mirrorVerifies.map((e) => e.ts));
+  const pending = pendingVerifies.get(serial) || new Set();
+  for (const ts of pending) if (indexed.has(ts)) pending.delete(ts);
+  let verifications = mirrorVerifies.length + pending.size;
+  const events = serialEvents.filter((e) => !NON_TIMELINE.has(e.type));
   const idx = await artworkIndex(events);
   const artwork = idx.get(serial);
   const nft = await getNft(tokenIdStr, serial).catch(() => null);
   if (!artwork && !nft) return null;
   if (nft?.deleted) return null;
+
+  if (shouldLogVerify(viewer, serial)) {
+    // Log the verification on HCS; don't let a slow submit block the page for long.
+    const ts = Date.now();
+    const logged = submitEvent({ type: 'VERIFY', tokenId: tokenIdStr, serial, ts }).then(() => true, () => false);
+    const ok = await Promise.race([logged, new Promise((r) => setTimeout(() => r(false), 2500))]);
+    if (ok) {
+      pending.add(ts);
+      pendingVerifies.set(serial, pending);
+      verifications += 1;
+    }
+  }
 
   const ownerId = nft?.account_id || demoAccounts().artist.id.toString();
   const timeline = events.map((e) => ({
@@ -190,6 +228,8 @@ export async function verify(tokenIdStr, serialStr) {
     owner: ownerView(ownerId),
     timeline,
     royaltiesPaidHbar: await royaltiesFor(events, serial),
+    verifications,
+    registry: await registryPromise,
     hashscan: { token: `${HASHSCAN}/token/${tokenIdStr}/${serial}`, topic: `${HASHSCAN}/topic/${process.env.TOPIC_ID}` },
   };
 }
@@ -263,6 +303,7 @@ export async function getStats() {
     sales: count('SALE'),
     resales: count('RESALE'),
     transfers: count('TRANSFER'),
+    verifications: count('VERIFY'),
     volumeHbar: events.reduce((s, e) => s + (e.priceHbar || 0), 0),
     royaltiesHbar: await royaltiesFor(events, null),
     platformHbar: Number(platformRoyalties + primaryFees) / 1e8,
