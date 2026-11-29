@@ -18,135 +18,219 @@
     <div class="wrap wrap-inner">
       <a class="brand" href="/">Sello<span>.</span></a>
       <nav class="site-nav" aria-label="Principal">
-        <span class="nav-links"><a href="/">Inicio</a><a href="/galeria">Galería</a><a href="/galerias">Para galerías</a><a href="/artista">Soy artista</a></span>
+        <span class="nav-links"><a href="/galeria">Galería</a><a href="/como-funciona">Cómo funciona</a><a href="/galerias">Para galerías</a><a href="/faq">Preguntas</a><a class="btn nav-cta" href="/artista">Certificar obra</a></span>
         <details class="nav-menu">
           <summary><span class="nav-burger" aria-hidden="true"></span><span class="sr-only">Menú</span></summary>
           <div class="nav-panel">
             <a href="/">Inicio</a>
             <a href="/galeria">Galería</a>
+            <a href="/como-funciona">Cómo funciona</a>
             <a href="/galerias">Para galerías</a>
-            <a href="/artista">Soy artista</a>
+            <a href="/faq">Preguntas</a>
+            <a href="/artista">Certificar obra</a>
           </div>
         </details>
       </nav>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <p class="kicker rise">Certificados vivos para obras de arte</p>
-      <h1 class="hero-title" id="hero-title">Cada vez que tu obra cambia de manos, <em>cobrás.</em></h1>
-      <p class="lede rise rise-3">Sello certifica cada obra en Hedera y le paga la regalía a la artista en cada reventa. Automático, público y para siempre.</p>
-      <div class="btn-row rise rise-4">
-        <a class="btn" href="/artista">Soy artista</a>
-        <a class="btn btn-secondary" href="/galeria">Ver la galería</a>
+  <main>
+    <section class="hero-sec">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="kicker rise">Certificados vivos para obras de arte</p>
+          <h1 class="hero-title" id="hero-title">Cada vez que tu obra cambia de manos, <em>cobrás.</em></h1>
+          <p class="lede rise rise-3">Sello certifica cada obra en Hedera y le paga la regalía a la artista en cada reventa. Automático, público y para siempre.</p>
+          <div class="cta-row rise rise-4">
+            <a class="btn" href="/artista">Certificar obra</a>
+            <a class="btn btn-secondary btn-arrow" href="/galeria">Ver la galería</a>
+          </div>
+          <p class="trust-line rise rise-4">Construido sobre Hedera · HTS · HCS · Smart Contracts</p>
+        </div>
+        <div class="hero-visual rise rise-3">
+          <figure class="hero-frame">
+            <div class="hero-art-ph" id="hero-art">
+              <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+                <circle cx="48" cy="48" r="45" fill="none" stroke="#6b1f3a" stroke-width="2" opacity="0.7"/>
+                <circle cx="48" cy="48" r="35" fill="none" stroke="#6b1f3a" stroke-width="1" opacity="0.45"/>
+                <text x="48" y="61" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="36" fill="#6b1f3a">S</text>
+              </svg>
+            </div>
+            <figcaption class="hero-frame-cap" id="hero-cap">Certificado vivo en Hedera</figcaption>
+          </figure>
+          <div class="float-card fc-cert" id="fc-cert" hidden><span class="fc-inner"></span></div>
+          <div class="float-card fc-sale" id="fc-sale" hidden><span class="fc-inner"></span></div>
+          <div class="float-chip fc-roy" id="fc-roy" hidden><span class="fc-inner"></span></div>
+        </div>
       </div>
     </section>
 
-    <h2 class="reveal">Últimas obras certificadas</h2>
-    <div id="showcase"><div class="showcase"><div class="skel skel-card" style="flex:0 0 240px"></div><div class="skel skel-card" style="flex:0 0 240px"></div><div class="skel skel-card" style="flex:0 0 240px"></div></div></div>
-
-    <h2 class="reveal">Verificar una obra</h2>
-    <div class="verify-panel reveal">
-      <p style="margin-top:0">Pegá el link del certificado, ingresá el token o escaneá la etiqueta QR.</p>
-      <form id="verify-form" novalidate>
-        <label for="obra-input" style="margin-top:0">Link, token o número de serie</label>
-        <input id="obra-input" name="obra" type="text" autocomplete="off"
-               placeholder="https://…/obra/0.0.123/4  o  0.0.123/4" required>
-        <p class="hint">Ejemplo: 0.0.123/4</p>
-        <div id="verify-error"></div>
-        <div class="btn-row" style="margin-top:18px">
-          <button class="btn" type="submit">Verificar</button>
-          <button class="btn btn-secondary" id="qr-open" type="button">Escanear QR con la cámara</button>
-        </div>
-      </form>
-    </div>
-
-    <h2 class="reveal">Simulador de regalías</h2>
-    <div class="card reveal">
-      <p style="margin-top:0">Mirá cuánto cobra la artista si la obra se revaloriza en cada reventa.</p>
-      <label for="sim-price">Precio de la primera venta</label>
-      <div class="sim-price-row">
-        <input id="sim-price" type="number" min="1" value="200" inputmode="numeric">
-        <div class="pills" role="group" aria-label="Moneda">
-          <button class="pill pill-active" type="button" data-cur="hbar">ℏ</button>
-          <button class="pill" type="button" data-cur="usd">USD</button>
-        </div>
-      </div>
-      <label for="sim-resales">Cantidad de reventas: <output id="sim-resales-out" for="sim-resales">5</output></label>
-      <input type="range" id="sim-resales" min="0" max="10" value="5" aria-describedby="sim-resales-out">
-      <label for="sim-app">Revalorización por reventa: <output id="sim-app-out" for="sim-app">15 %</output></label>
-      <input type="range" id="sim-app" min="0" max="100" value="15" aria-describedby="sim-app-out">
-      <div class="sim-out">
-        <div class="sim-bar-row">
-          <span>Con Sello</span>
-          <div class="sim-bar"><div class="sim-bar-fill sim-con" id="bar-con"></div></div>
-          <strong id="val-con"></strong>
-        </div>
-        <div class="sim-bar-row">
-          <span>Sin Sello</span>
-          <div class="sim-bar"><div class="sim-bar-fill sim-sin" id="bar-sin"></div></div>
-          <strong id="val-sin"></strong>
-        </div>
-        <div class="sim-breakdown" id="sim-breakdown"></div>
+    <div class="tech-band">
+      <div class="wrap tech-row">
+        <span class="tech-item">Hedera Token Service</span>
+        <span class="tech-item">Hedera Consensus Service</span>
+        <span class="tech-item">Smart Contract Service</span>
+        <span class="tech-item">Mirror Node</span>
       </div>
     </div>
 
-    <section id="feed-sec">
-      <h2 class="reveal"><span class="live-dot" aria-hidden="true"></span>Actividad en vivo en Hedera</h2>
-      <ul class="feed reveal" id="feed"><li class="loading" style="list-style:none">Escuchando la red…</li></ul>
+    <section class="section section-white">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="kicker">Recién llegadas</p>
+          <h2>Últimas obras certificadas</h2>
+          <p>Cada una con su certificado vivo, verificable al instante.</p>
+        </div>
+        <div id="showcase"><div class="showcase"><div class="skel skel-card" style="flex:0 0 240px"></div><div class="skel skel-card" style="flex:0 0 240px"></div><div class="skel skel-card" style="flex:0 0 240px"></div></div></div>
+      </div>
     </section>
 
-    <h2 class="reveal">Cómo funciona</h2>
-    <ol class="steps reveal">
-      <li>
-        <strong>Certificá tu obra</strong>
-        <p>La registrás en Hedera y queda sellada para siempre, con foto y datos.</p>
-      </li>
-      <li>
-        <strong>Pegá la etiqueta QR</strong>
-        <p>Cualquiera puede escanearla y ver el certificado con toda la historia de la obra.</p>
-      </li>
-      <li>
-        <strong>Cobrá en cada reventa</strong>
-        <p>Cuando la obra cambia de manos, la regalía te llega automáticamente. Sin trámites.</p>
-      </li>
-    </ol>
+    <section class="section stats-band">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="kicker">La red no miente</p>
+          <h2>Impacto en la red</h2>
+          <p>Números reales, leídos directo del Mirror Node de Hedera.</p>
+        </div>
+        <div id="stats" class="reveal"><div class="skel-group" style="grid-template-columns:repeat(2,1fr)"><div class="skel skel-tile"></div><div class="skel skel-tile"></div><div class="skel skel-tile"></div><div class="skel skel-tile"></div></div></div>
+      </div>
+    </section>
 
-    <h2 class="reveal">Impacto en la red</h2>
-    <div id="stats" class="reveal"><div class="skel-group" style="grid-template-columns:repeat(2,1fr)"><div class="skel skel-tile"></div><div class="skel skel-tile"></div><div class="skel skel-tile"></div><div class="skel skel-tile"></div></div></div>
+    <section class="section section-white">
+      <div class="wrap split-2">
+        <div>
+          <div class="sec-head reveal">
+            <p class="kicker">Verificación instantánea</p>
+            <h2>Verificar una obra</h2>
+            <p>Pegá el link del certificado, ingresá el token o escaneá la etiqueta.</p>
+          </div>
+          <div class="verify-panel reveal">
+            <form id="verify-form" novalidate>
+              <label for="obra-input" style="margin-top:0">Link, token o número de serie</label>
+              <input id="obra-input" name="obra" type="text" autocomplete="off"
+                     placeholder="https://…/obra/0.0.123/4  o  0.0.123/4" required>
+              <p class="hint">Ejemplo: 0.0.123/4</p>
+              <div id="verify-error"></div>
+              <div class="btn-row" style="margin-top:18px">
+                <button class="btn" type="submit">Verificar</button>
+                <button class="btn btn-secondary" id="qr-open" type="button">Escanear QR con la cámara</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div>
+          <div class="sec-head reveal">
+            <p class="kicker">Tres pasos</p>
+            <h2>Cómo funciona</h2>
+            <p>Del estudio a la pared del coleccionista.</p>
+          </div>
+          <ol class="steps reveal">
+            <li>
+              <strong>Certificá tu obra</strong>
+              <p>La registrás en Hedera y queda sellada para siempre, con foto y datos.</p>
+            </li>
+            <li>
+              <strong>Pegá la etiqueta QR</strong>
+              <p>Cualquiera puede escanearla y ver el certificado con toda la historia de la obra.</p>
+            </li>
+            <li>
+              <strong>Cobrá en cada reventa</strong>
+              <p>Cuando la obra cambia de manos, la regalía te llega automáticamente. Sin trámites.</p>
+            </li>
+          </ol>
+          <p class="reveal"><a href="/como-funciona">Ver la guía completa →</a></p>
+        </div>
+      </div>
+    </section>
 
-    <h2 class="reveal">Por qué Hedera</h2>
-    <div class="hedera-band reveal">
-      <div class="hedera-item">
-        <strong>Token Service</strong>
-        <span>Regalías nativas, cobradas por la propia red.</span>
+    <section class="section section-dark">
+      <div class="wrap split-2">
+        <div class="sec-head reveal">
+          <p class="kicker">Simulador de regalías</p>
+          <h2>Mirá cuánto cobrás</h2>
+          <p>Si tu obra se revaloriza en cada reventa, la regalía crece con ella. La artista cobra el 97 % de la primera venta y el 10 % de cada reventa, para siempre.</p>
+        </div>
+        <div class="card reveal" style="margin-bottom:0">
+          <label for="sim-price" style="margin-top:0">Precio de la primera venta</label>
+          <div class="sim-price-row">
+            <input id="sim-price" type="number" min="1" value="200" inputmode="numeric">
+            <div class="pills" role="group" aria-label="Moneda">
+              <button class="pill pill-active" type="button" data-cur="hbar">ℏ</button>
+              <button class="pill" type="button" data-cur="usd">USD</button>
+            </div>
+          </div>
+          <label for="sim-resales">Cantidad de reventas: <output id="sim-resales-out" for="sim-resales">5</output></label>
+          <input type="range" id="sim-resales" min="0" max="10" value="5" aria-describedby="sim-resales-out">
+          <label for="sim-app">Revalorización por reventa: <output id="sim-app-out" for="sim-app">15 %</output></label>
+          <input type="range" id="sim-app" min="0" max="100" value="15" aria-describedby="sim-app-out">
+          <div class="sim-out">
+            <div class="sim-bar-row">
+              <span>Con Sello</span>
+              <div class="sim-bar"><div class="sim-bar-fill sim-con" id="bar-con"></div></div>
+              <strong id="val-con"></strong>
+            </div>
+            <div class="sim-bar-row">
+              <span>Sin Sello</span>
+              <div class="sim-bar"><div class="sim-bar-fill sim-sin" id="bar-sin"></div></div>
+              <strong id="val-sin"></strong>
+            </div>
+            <div class="sim-breakdown" id="sim-breakdown"></div>
+          </div>
+        </div>
       </div>
-      <div class="hedera-item">
-        <strong>Consensus Service</strong>
-        <span>Historial inmutable de cada evento de la obra.</span>
-      </div>
-      <div class="hedera-item">
-        <strong>Mirror Node</strong>
-        <span>Verificación pública, sin confiar en nosotros.</span>
-      </div>
-      <div class="hedera-item">
-        <strong>Fracción de centavo</strong>
-        <span>El costo de cada operación es casi nulo.</span>
-      </div>
-      <div class="hedera-item">
-        <strong>Smart Contract Service</strong>
-        <span>Registro on-chain de colecciones oficiales (antifalsificación).</span>
-      </div>
-    </div>
+    </section>
 
-    <p class="reveal" style="margin-top:28px">¿Tenés una galería o una feria? <a href="/galerias">Conocé Sello para galerías</a>.</p>
+    <section class="section" id="feed-sec">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="kicker">Tiempo real</p>
+          <h2><span class="live-dot" aria-hidden="true"></span>Actividad en vivo en Hedera</h2>
+          <p>Cada certificación, venta y verificación, a medida que pasa.</p>
+        </div>
+        <ul class="feed reveal" id="feed"><li class="loading" style="list-style:none">Escuchando la red…</li></ul>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="kicker">Por qué Hedera</p>
+          <h2>Infraestructura seria para algo delicado</h2>
+          <p>No guardamos nosotros la verdad: la guarda la red.</p>
+        </div>
+        <div class="hedera-band reveal">
+          <div class="hedera-item">
+            <strong>Token Service</strong>
+            <span>Regalías nativas, cobradas por la propia red.</span>
+          </div>
+          <div class="hedera-item">
+            <strong>Consensus Service</strong>
+            <span>Historial inmutable de cada evento de la obra.</span>
+          </div>
+          <div class="hedera-item">
+            <strong>Mirror Node</strong>
+            <span>Verificación pública, sin confiar en nosotros.</span>
+          </div>
+          <div class="hedera-item">
+            <strong>Fracción de centavo</strong>
+            <span>El costo de cada operación es casi nulo.</span>
+          </div>
+          <div class="hedera-item">
+            <strong>Smart Contract Service</strong>
+            <span>Registro on-chain de colecciones oficiales (antifalsificación).</span>
+          </div>
+        </div>
+        <p class="reveal" style="margin-top:28px">¿Tenés una galería o una feria? <a href="/galerias">Conocé Sello para galerías</a>.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="wrap">
     <p>Hecho en Mendoza · Hedera Testnet</p>
     <p class="foot-links">
       <a href="https://github.com/Auca17/sello-hedera" target="_blank" rel="noopener">GitHub</a>
+      <a href="/como-funciona">Cómo funciona</a>
+      <a href="/faq">Preguntas</a>
       <a href="/pitch">Modo presentación</a>
       <a href="https://hashscan.io/testnet/token/0.0.11655320" target="_blank" rel="noopener">HashScan colección</a>
     </p>
@@ -181,6 +265,36 @@
       }
       el.innerHTML = html;
     })();
+
+    /* ---------- Hero visual: newest certified artwork ---------- */
+    function showFloat(id, html) {
+      const el = document.getElementById(id);
+      el.querySelector(".fc-inner").innerHTML = html;
+      el.hidden = false;
+    }
+
+    async function renderHeroArt(a) {
+      const pad = String(a.serial).padStart(4, "0");
+      const cap = document.getElementById("hero-cap");
+      if (a.imageUrl) {
+        document.getElementById("hero-art").outerHTML =
+          `<img class="hero-art" src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra certificada")}" width="440" height="550" onerror="this.outerHTML=''">`;
+      }
+      cap.outerHTML = `<a class="hero-frame-cap" href="/obra/${Sello.esc(a.tokenId)}/${Sello.esc(a.serial)}">${Sello.esc(a.title || "Obra")} · N.º ${pad}</a>`;
+      showFloat("fc-cert", `<span class="fc-check" aria-hidden="true">✓</span> Obra original · N.º ${pad}`);
+      try {
+        const { ok, data } = await Sello.apiGet(`/api/verify/${a.tokenId}/${a.serial}`);
+        if (!ok || !data) return;
+        const sales = (data.timeline || []).filter((e) => e.type === "SALE" || e.type === "RESALE");
+        const last = sales[sales.length - 1];
+        if (last && last.priceHbar != null) {
+          const verb = last.type === "RESALE" ? "Revendida" : "Vendida";
+          showFloat("fc-sale", `${verb} por ${Sello.hbar(last.priceHbar)} ℏ`);
+        }
+        const roy = Number(data.royaltiesPaidHbar);
+        if (roy > 0) showFloat("fc-roy", `+${Sello.hbar(roy)} ℏ regalías para la artista`);
+      } catch (_) { /* floats stay hidden with no data */ }
+    }
 
     /* ---------- Verify form ---------- */
     const form = document.getElementById("verify-form");
@@ -319,7 +433,7 @@
       showcaseEl.className = "showcase";
       showcaseEl.innerHTML = recent.map((a) => {
         const img = a.imageUrl
-          ? `<img src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra")}" loading="lazy" onerror="this.outerHTML='<div class=&quot;thumb-none-lg&quot;></div>'">`
+          ? `<img src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra")}" loading="lazy" width="240" height="230" onerror="this.outerHTML='<div class=&quot;thumb-none-lg&quot;></div>'">`
           : '<div class="thumb-none-lg"></div>';
         return `
           <a class="art-card" href="/obra/${Sello.esc(a.tokenId)}/${Sello.esc(a.serial)}">
@@ -452,7 +566,10 @@
       try {
         const { ok, data } = await Sello.apiGet("/api/artworks");
         if (!ok) throw new Error();
-        renderShowcase(data.artworks || []);
+        const artworks = data.artworks || [];
+        renderShowcase(artworks);
+        const newest = artworks.slice().sort((a, b) => Number(b.serial) - Number(a.serial))[0];
+        if (newest) renderHeroArt(newest);
       } catch (_) {
         showcaseEl.className = "";
         showcaseEl.innerHTML = Sello.errorBox(Sello.GENERIC_ERROR);
