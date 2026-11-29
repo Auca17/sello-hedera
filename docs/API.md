@@ -70,3 +70,8 @@ Timeline events in /api/verify may now include `"type": "TRANSFER"` (priceHbar n
 - `registry`: on-chain official-collection check against the `SelloRegistry` smart contract (Hedera Smart Contract Service):
   `{ "official": true, "artist": "Lucía Ferrer", "contractId": "0.0.789", "hashscanUrl": "https://hashscan.io/testnet/contract/0.0.789" }`
   or `{ "official": false }` when the token is not registered, or `null` if the check is unavailable.
+
+## Round 5: counterfeit detection in GET /api/verify/:tokenId/:serial
+If `tokenId` is NOT Sello's collection but the NFT exists on Hedera, the API returns 200 with:
+`{ "found": true, "counterfeit": true, "tokenId", "serial", "tokenName": "Sello · Lucía Ferrer", "owner": { "accountId", "alias", "key": null }, "artwork": null, "timeline": [], "royaltiesPaidHbar": 0, "registry": { "official": false, "contractId", "hashscanUrl" }, "hashscan": { "token": "..." } }`
+The UI must then show a RED "✗ Certificado NO oficial" state instead of the green badge.
