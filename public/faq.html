@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preguntas frecuentes · Sello</title>
+  <meta name="description" content="Las preguntas difíciles sobre Sello, respondidas sin vueltas: regalías, falsificaciones, Hedera, costos y qué viene después.">
+  <meta property="og:title" content="Preguntas frecuentes · Sello">
+  <meta property="og:description" content="Regalías, falsificaciones, custodia, costos: las respuestas honestas sobre Sello y Hedera.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%236b1f3a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/faq.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap wrap-inner">
+      <a class="brand" href="/">Sello<span>.</span></a>
+      <nav class="site-nav" aria-label="Principal">
+        <span class="nav-links"><a href="/">Inicio</a><a href="/galeria">Galería</a><a href="/galerias">Para galerías</a><a href="/artista">Soy artista</a></span>
+        <details class="nav-menu">
+          <summary><span class="nav-burger" aria-hidden="true"></span><span class="sr-only">Menú</span></summary>
+          <div class="nav-panel">
+            <a href="/">Inicio</a>
+            <a href="/galeria">Galería</a>
+            <a href="/galerias">Para galerías</a>
+            <a href="/artista">Soy artista</a>
+          </div>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="kicker rise">Preguntas frecuentes</p>
+      <h1 class="hero-title rise rise-2">Las preguntas difíciles, <em>sin vueltas.</em></h1>
+      <p class="lede rise rise-3">Lo que funciona hoy, lo que es demo y lo que viene después. Respondido con honestidad.</p>
+    </section>
+
+    <div class="faq-controls reveal">
+      <label class="sr-only" for="faq-search">Buscar en las preguntas</label>
+      <input id="faq-search" type="search" placeholder="Buscá una pregunta…" autocomplete="off">
+      <div class="pills" role="group" aria-label="Filtrar por categoría">
+        <button class="pill pill-active" type="button" data-cat="all">Todas</button>
+        <button class="pill" type="button" data-cat="artistas">Artistas</button>
+        <button class="pill" type="button" data-cat="compradores">Compradores</button>
+        <button class="pill" type="button" data-cat="galerias">Galerías</button>
+        <button class="pill" type="button" data-cat="tecnologia">Tecnología</button>
+        <button class="pill" type="button" data-cat="negocio">Negocio</button>
+      </div>
+    </div>
+
+    <div id="faq-list">
+
+      <div class="faq-item" data-cat="artistas" id="faq-cripto">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-cripto-btn" type="button" aria-expanded="false" aria-controls="faq-cripto-panel">
+            <span>¿Necesito saber de cripto para usar Sello?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-cripto-panel" role="region" aria-labelledby="faq-cripto-btn">
+          <div class="faq-inner">
+            <p>No. Certificás una obra desde un formulario común y la parte de Hedera la maneja Sello por vos. El próximo paso es pagar en pesos con un on-ramp y, si querés, conectar tu propia wallet (HashPack es opcional, nunca obligatoria).</p>
+            <a class="faq-perma" href="#faq-cripto">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-cat="artistas" id="faq-derecho">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-derecho-btn" type="button" aria-expanded="false" aria-controls="faq-derecho-panel">
+            <span>¿Es legal el derecho de participación en las reventas?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-derecho-panel" role="region" aria-labelledby="faq-derecho-btn">
+          <div class="faq-inner">
+            <p>La Argentina reconoce el derecho de los artistas visuales a participar de la reventa de sus obras, pero en la práctica los artistas chicos casi nunca lo cobran. Sello no inventa un derecho nuevo: automatiza uno que ya existe, aplicado a cada transferencia del certificado.</p>
+            <a class="faq-perma" href="#faq-derecho">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-cat="artistas" id="faq-soportes">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-soportes-btn" type="button" aria-expanded="false" aria-controls="faq-soportes-panel">
+            <span>¿Funciona para cerámica, textiles o ilustración?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-soportes-panel" role="region" aria-labelledby="faq-soportes-btn">
+          <div class="faq-inner">
+            <p>Sí: cualquier pieza física se puede certificar. La etiqueta QR va en el dorso del cuadro o en la base de la pieza, y el certificado guarda foto, técnica, medidas, dueño actual y toda la historia.</p>
+            <a class="faq-perma" href="#faq-soportes">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-cat="artistas" id="faq-desaparece">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-desaparece-btn" type="button" aria-expanded="false" aria-controls="faq-desaparece-panel">
+            <span>¿Qué pasa si Sello desaparece?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-desaparece-panel" role="region" aria-labelledby="faq-desaparece-btn">
+          <div class="faq-inner">
+            <p>Los NFT, las regalías y todo el historial quedan en Hedera, no en nuestros servidores. Aunque Sello deje de existir, cualquiera puede verificar la pieza y su procedencia con un explorador público como HashScan.</p>
+            <a class="faq-perma" href="#faq-desaparece">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-cat="compradores" id="faq-falso">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-falso-btn" type="button" aria-expanded="false" aria-controls="faq-falso-panel">
+            <span>¿Cómo sé que el certificado no es falso?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-falso-panel" role="region" aria-labelledby="faq-falso-btn">
+          <div class="faq-inner">
+            <p>El contrato inteligente SelloRegistry registra qué colecciones son oficiales, y el certificado solo muestra el sello de “colección oficial” si está registrada on-chain. Cualquiera puede mintear un NFT con el nombre de un artista, pero la página lo marca en rojo como “Certificado NO oficial”: hay una demo en vivo con una colección falsificada.</p>
+            <a class="faq-perma" href="#faq-falso">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-cat="compradores" id="faq-qr">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-qr-btn" type="button" aria-expanded="false" aria-controls="faq-qr-panel">
+            <span>¿Y si arrancan o copian la etiqueta QR?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-qr-panel" role="region" aria-labelledby="faq-qr-btn">
+          <div class="faq-inner">
+            <p>El QR solo apunta al certificado público: el dueño real y la historia viven en Hedera, no en el papel. Una etiqueta copiada muestra el dueño verdadero, no al vendedor que la pegó — por eso siempre conviene verificar antes de pagar.</p>
+            <a class="faq-perma" href="#faq-qr">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-cat="compradores" id="faq-privacidad">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-privacidad-btn" type="button" aria-expanded="false" aria-controls="faq-privacidad-panel">
+            <span>¿Y la privacidad de los compradores?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-privacidad-panel" role="region" aria-labelledby="faq-privacidad-btn">
+          <div class="faq-inner">
+            <p>En Hedera las cuentas son identificadores seudónimos (0.0.xxxxx): no hay nombre, documento ni dirección publicados. Los alias amigables como “Galería Andes” existen solo en esta demo para que la historia se entienda.</p>
+            <a class="faq-perma" href="#faq-privacidad">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-cat="galerias" id="faq-galerias">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-galerias-btn" type="button" aria-expanded="false" aria-controls="faq-galerias-panel">
+            <span>¿Puedo certificar todas las piezas de mi galería o feria?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-galerias-panel" role="region" aria-labelledby="faq-galerias-btn">
+          <div class="faq-inner">
+            <p>Hoy se certifica pieza por pieza y ya existe la página para galerías con el modelo pensado para ustedes. El plan mensual con certificación en lote y etiquetas con tu marca es el próximo paso; los detalles están en <a href="/galerias">Sello para galerías</a>.</p>
+            <a class="faq-perma" href="#faq-galerias">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-cat="tecnologia" id="faq-hedera">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-hedera-btn" type="button" aria-expanded="false" aria-controls="faq-hedera-panel">
+            <span>¿Por qué Hedera y no otra red?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-hedera-panel" role="region" aria-labelledby="faq-hedera-btn">
+          <div class="faq-inner">
+            <p>Porque las regalías son nativas del token (HTS): la propia red las cobra en cada reventa, sin que tengamos que escribir ni auditar un contrato de pagos. Las tarifas son fijas y bajísimas (fracciones de centavo en USD), la finalidad es de segundos, y HCS nos da un historial ordenado e inmutable de cada evento.</p>
+            <a class="faq-perma" href="#faq-hedera">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-cat="tecnologia" id="faq-fuera">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-fuera-btn" type="button" aria-expanded="false" aria-controls="faq-fuera-panel">
+            <span>¿Qué pasa si venden la obra por fuera de Sello?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-fuera-panel" role="region" aria-labelledby="faq-fuera-btn">
+          <div class="faq-inner">
+            <p>La regalía la cobra Hedera, no Sello: si el NFT se mueve junto con HBAR, la red descuenta el porcentaje de la artista aunque la venta se haya arreglado por afuera; y si el NFT se transfiere sin pago, el receptor paga la tarifa de respaldo de 5 ℏ, que también va a la artista. Es cierto que la pieza física y el NFT pueden separarse: por eso el valor está en la procedencia verificable, y un comprador informado exige que el certificado se transfiera con la obra.</p>
+            <a class="faq-perma" href="#faq-fuera">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-cat="tecnologia" id="faq-claves">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-claves-btn" type="button" aria-expanded="false" aria-controls="faq-claves-panel">
+            <span>¿Quién tiene las claves hoy?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-claves-panel" role="region" aria-labelledby="faq-claves-btn">
+          <div class="faq-inner">
+            <p>Esta es una demo custodial en testnet: las claves de las cuentas de prueba viven solo en el servidor y nunca se envían al navegador. Con dinero real la custodia no es aceptable: el próximo paso es que cada usuario firme con su propia wallet (HashPack / WalletConnect).</p>
+            <a class="faq-perma" href="#faq-claves">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item" data-cat="negocio" id="faq-costo">
+        <h2 class="faq-q">
+          <button class="faq-btn" id="faq-costo-btn" type="button" aria-expanded="false" aria-controls="faq-costo-panel">
+            <span>¿Cuánto cuesta?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="faq-panel" id="faq-costo-panel" role="region" aria-labelledby="faq-costo-btn">
+          <div class="faq-inner">
+            <p>USD 3 por certificado, con la etiqueta QR impresa incluida. Además Sello cobra 3 % en la venta primaria y 1 % en cada reventa; la artista siempre recibe el 10 % de la reventa, automático. Hay planes para galerías y ferias en <a href="/galerias">Sello para galerías</a>.</p>
+            <a class="faq-perma" href="#faq-costo">Enlace a esta pregunta</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="empty" id="faq-empty" hidden>No hay preguntas que coincidan con tu búsqueda.</div>
+
+    <section class="faq-cta reveal">
+      <h2>¿Querés verlo funcionando?</h2>
+      <p>Escaneá una obra en la galería o certificá la primera pieza.</p>
+      <div class="btn-row">
+        <a class="btn" href="/artista">Certificá tu obra</a>
+        <a class="btn btn-secondary" href="/galerias">Sello para galerías</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Hecho en Mendoza · Hedera Testnet</p>
+    <p class="foot-links">
+      <a href="https://github.com/Auca17/sello-hedera" target="_blank" rel="noopener">GitHub</a>
+      <a href="/pitch">Modo presentación</a>
+      <a href="https://hashscan.io/testnet/token/0.0.11655320" target="_blank" rel="noopener">HashScan colección</a>
+    </p>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script src="/faq.js"></script>
+</body>
+</html>

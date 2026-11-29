@@ -1,0 +1,98 @@
+/* FAQ — acordeón accesible sobre los tokens de styles.css. Mobile-first. */
+
+.faq-controls { margin: 26px 0 10px; }
+.faq-controls input { margin-bottom: 16px; }
+.faq-controls .pills { margin: 0 0 6px; }
+
+/* ---------- Accordion ---------- */
+.faq-item { border-top: 1px solid var(--line); }
+.faq-item:last-of-type { border-bottom: 1px solid var(--line); }
+.faq-item[hidden] { display: none; }
+.faq-q { margin: 0; }
+.faq-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 18px 4px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.faq-btn:hover { color: var(--accent); }
+
+/* + / − icon */
+.faq-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.faq-icon::before,
+.faq-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--accent);
+  transition: transform 0.25s ease;
+}
+.faq-icon::before { width: 14px; height: 2px; }
+.faq-icon::after { width: 2px; height: 14px; }
+.faq-item.open .faq-icon::after { transform: scaleY(0); }
+
+/* Panel: animated open via grid-rows; closed = hidden from a11y & layout */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.28s;
+}
+.faq-item.open .faq-panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.faq-inner { overflow: hidden; }
+.faq-inner p {
+  margin: 0;
+  padding: 2px 4px 6px;
+  max-width: 44em;
+  font-size: 17px;
+  color: #3f3633;
+}
+.faq-perma {
+  display: inline-block;
+  margin: 4px 4px 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.faq-perma:hover { color: var(--accent); }
+
+/* ---------- Empty state & CTA ---------- */
+#faq-empty { margin-top: 24px; }
+.faq-cta {
+  border: 1px solid var(--accent);
+  border-left-width: 5px;
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 26px 24px 28px;
+  margin: 56px 0 8px;
+}
+.faq-cta h2 { margin: 0 0 10px; }
+.faq-cta p { color: var(--muted); margin-bottom: 4px; }
+.faq-cta .btn-row { margin-top: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-panel { transition: none; }
+}
