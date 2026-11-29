@@ -96,6 +96,8 @@ app.get('/galeria', page('galeria.html'));
 app.get('/galerias', page('galerias.html'));
 app.get('/pitch', page('pitch.html'));
 app.get('/embed', page('embed.html'));
+app.get('/como-funciona', page('como-funciona.html'));
+app.get('/faq', page('faq.html'));
 app.get('/artistas/lucia-ferrer', page('perfil.html'));
 app.get('/obra/:tokenId/:serial/vender', page('vender.html'));
 
