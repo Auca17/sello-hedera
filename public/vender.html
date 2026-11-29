@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sello · Vender obra</title>
+  <meta name="description" content="Vendé o transferí una obra certificada en Hedera con Sello.">
+  <meta property="og:title" content="Sello · Vender obra">
+  <meta property="og:description" content="Vendé o transferí una obra certificada en Hedera. La regalía de la artista es automática.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230f6b4a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -13,7 +17,7 @@
   <header class="site-header">
     <div class="wrap wrap-inner">
       <a class="brand" href="/">Sello<span>.</span></a>
-      <a class="tag-nav" href="/">← Inicio</a>
+      <span class="tag-nav"><a href="/">Inicio</a> · <a href="/galeria">Galería</a></span>
     </div>
   </header>
 
@@ -91,10 +95,53 @@
           <div class="btn-row">
             <button class="btn btn-block" type="submit">Confirmar venta</button>
           </div>
-        </form>`;
+        </form>
+        ${isPrimary() ? "" : `
+        <div class="card card-soft" style="margin-top:24px">
+          <h3 style="margin-top:0">Transferir sin pago (regalo)</h3>
+          <p>Aunque no haya pago, Hedera le cobra al que recibe una regalía mínima de 5 ℏ para la artista. Nadie puede saltearse a la artista.</p>
+          <div id="gift-status"></div>
+          <button class="btn btn-secondary btn-block" id="gift-btn" type="button">Transferir sin pago</button>
+        </div>`}`;
       document.getElementById("f-price").addEventListener("input", renderSplit);
       document.getElementById("f-buyer").addEventListener("change", renderSplit);
       document.getElementById("sell-form").addEventListener("submit", onSell);
+      const giftBtn = document.getElementById("gift-btn");
+      if (giftBtn) giftBtn.addEventListener("click", onGift);
+    }
+
+    function renderGiftResult(res) {
+      main.innerHTML = `
+        <div class="badge badge-ok"><span class="mark">✓</span> Obra transferida</div>
+        <p><strong>${Sello.esc(res.from ? res.from.alias : "")}</strong> → <strong>${Sello.esc(res.to ? res.to.alias : "")}</strong>, sin pago.</p>
+        <table class="split-table">
+          <tr><td>Regalía mínima cobrada al que recibe (va para la artista)</td><td>${Sello.hbar(res.fallbackFeeHbar != null ? res.fallbackFeeHbar : 5)} ℏ</td></tr>
+        </table>
+        <div class="btn-row">
+          <a class="btn" href="/obra/${params.tokenId}/${params.serial}?poll=1">Ver certificado actualizado</a>
+          <a class="btn btn-secondary" href="${Sello.esc(res.hashscanUrl)}" target="_blank" rel="noopener">Ver en HashScan</a>
+        </div>`;
+    }
+
+    async function onGift() {
+      const statusEl = document.getElementById("gift-status");
+      const btn = document.getElementById("gift-btn");
+      btn.disabled = true;
+      statusEl.innerHTML = `<div class="loading">Registrando la transferencia en Hedera…</div>`;
+      try {
+        const { ok, data } = await Sello.apiPost(`/api/artworks/${params.serial}/transfer`, {
+          to: document.getElementById("f-buyer").value,
+        });
+        if (!ok) {
+          statusEl.innerHTML = Sello.errorBox((data && data.error) || Sello.GENERIC_ERROR);
+          btn.disabled = false;
+          return;
+        }
+        renderGiftResult(data);
+      } catch (_) {
+        statusEl.innerHTML = Sello.errorBox(Sello.GENERIC_ERROR);
+        btn.disabled = false;
+      }
     }
 
     function renderResult(res) {

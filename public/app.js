@@ -11,6 +11,7 @@ const Sello = (() => {
     MINT: "Certificada",
     SALE: "Vendida",
     RESALE: "Revendida",
+    TRANSFER: "Transferida sin pago",
   };
 
   async function api(path, options = {}) {
@@ -81,5 +82,25 @@ const Sello = (() => {
 
   const GENERIC_ERROR = "No pudimos conectar con el servidor. Probá de nuevo en unos segundos.";
 
-  return { apiGet, apiPost, esc, hbar, shortTx, parseObraPath, parseObraInput, errorBox, STATUS_LABELS, EVENT_LABELS, GENERIC_ERROR };
+  function renderStats(data) {
+    return `<div class="stats-grid">
+      <div class="stat"><div class="stat-num">${hbar(data.artworks)}</div><div class="stat-label">Obras certificadas</div></div>
+      <div class="stat"><div class="stat-num">${hbar(data.resales)}</div><div class="stat-label">Reventas</div></div>
+      <div class="stat"><div class="stat-num">${hbar(data.royaltiesHbar)} ℏ</div><div class="stat-label">Regalías pagadas a artistas</div></div>
+      <div class="stat"><div class="stat-num">${hbar(data.topicMessages)}</div><div class="stat-label">Eventos en Hedera</div></div>
+    </div>`;
+  }
+
+  // Load /api/stats into an element; shows a Spanish error if it fails.
+  async function loadStats(el) {
+    try {
+      const { ok, data } = await apiGet("/api/stats");
+      if (!ok || !data) throw new Error();
+      el.innerHTML = renderStats(data);
+    } catch (_) {
+      el.innerHTML = errorBox("No pudimos cargar las estadísticas todavía.");
+    }
+  }
+
+  return { apiGet, apiPost, esc, hbar, shortTx, parseObraPath, parseObraInput, errorBox, renderStats, loadStats, STATUS_LABELS, EVENT_LABELS, GENERIC_ERROR };
 })();

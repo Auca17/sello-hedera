@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sello · Certificado de obra</title>
+  <meta name="description" content="Certificado vivo de una obra de arte, verificado en Hedera con Sello.">
+  <meta property="og:title" content="Sello · Certificado de obra">
+  <meta property="og:description" content="Obra original certificada en Hedera. Mirá su historia completa.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230f6b4a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -13,7 +17,7 @@
   <header class="site-header">
     <div class="wrap wrap-inner">
       <a class="brand" href="/">Sello<span>.</span></a>
-      <a class="tag-nav" href="/">← Inicio</a>
+      <span class="tag-nav"><a href="/">Inicio</a> · <a href="/galeria">Galería</a></span>
     </div>
   </header>
 
@@ -46,10 +50,29 @@
       if (ev.type === "MINT") {
         return `Certificada por ${Sello.esc(ev.to || "el artista")}`;
       }
+      if (ev.type === "TRANSFER") {
+        return `${Sello.esc(ev.from || "?")} → ${Sello.esc(ev.to || "?")} · regalía mínima de 5 ℏ para la artista`;
+      }
       const price = ev.priceHbar != null
         ? ` · <span class="ev-price">${Sello.hbar(ev.priceHbar)} ℏ</span>`
         : "";
       return `${Sello.esc(ev.from || "?")} → ${Sello.esc(ev.to || "?")}${price}`;
+    }
+
+    async function shareCert() {
+      const url = location.origin + location.pathname;
+      const msg = document.getElementById("share-msg");
+      if (navigator.share) {
+        try { await navigator.share({ title: document.title, url }); } catch (_) { /* cancelled */ }
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        msg.textContent = "¡Link copiado!";
+        setTimeout(() => { msg.textContent = ""; }, 3000);
+      } catch (_) {
+        prompt("Copiá el link del certificado:", url);
+      }
     }
 
     function render(d) {
@@ -84,7 +107,14 @@
         <h2>Historia de la obra</h2>
         <ul class="timeline">${timeline || '<li><div class="ev-meta">Sin eventos todavía.</div></li>'}</ul>
         <div class="royalty-total">Regalías pagadas al artista: ${Sello.hbar(d.royaltiesPaidHbar)} ℏ</div>
-        <div class="btn-row">${links.join("")}</div>`;
+        <div class="btn-row">${links.join("")}</div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="share-btn" type="button">Compartir certificado</button>
+          <button class="btn btn-secondary" type="button" onclick="window.print()">Imprimir certificado</button>
+        </div>
+        <p id="share-msg" class="hint" role="status"></p>
+        <img class="print-qr print-only" src="/api/artworks/${Sello.esc(params.serial)}/label.png" alt="QR del certificado">`;
+      document.getElementById("share-btn").addEventListener("click", shareCert);
       document.title = `Sello · ${a.title || "Certificado"}`;
     }
 

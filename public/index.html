@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sello · Certificados vivos para obras de arte</title>
   <meta name="description" content="Sello certifica obras de arte en Hedera. Cada vez que tu obra cambia de manos, cobrás.">
+  <meta property="og:title" content="Sello · Certificados vivos para obras de arte">
+  <meta property="og:description" content="Cada vez que tu obra cambia de manos, cobrás. Certificados y regalías automáticas en Hedera.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230f6b4a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -14,7 +17,7 @@
   <header class="site-header">
     <div class="wrap wrap-inner">
       <a class="brand" href="/">Sello<span>.</span></a>
-      <span class="tag-nav">Hedera testnet</span>
+      <span class="tag-nav"><a href="/galeria">Galería</a></span>
     </div>
   </header>
 
@@ -38,6 +41,28 @@
         <button class="btn btn-secondary" type="submit">Verificar</button>
       </div>
     </form>
+
+    <h2>Cómo funciona</h2>
+    <ol class="steps">
+      <li>
+        <strong>Certificá tu obra</strong>
+        <p>La registrás en Hedera y queda sellada para siempre, con foto y datos.</p>
+      </li>
+      <li>
+        <strong>Pegá la etiqueta QR</strong>
+        <p>Cualquiera puede escanearla y ver el certificado con toda la historia de la obra.</p>
+      </li>
+      <li>
+        <strong>Cobrá en cada reventa</strong>
+        <p>Cuando la obra cambia de manos, la regalía te llega automáticamente. Sin trámites.</p>
+      </li>
+    </ol>
+
+    <h2>Impacto en la red</h2>
+    <div id="stats" class="loading">Cargando estadísticas…</div>
+
+    <h2>Por qué Hedera</h2>
+    <p>Las regalías son nativas de Hedera Token Service, el historial queda inmutable en Hedera Consensus Service, y cada operación cuesta una fracción de centavo.</p>
   </main>
 
   <footer class="wrap">
@@ -58,6 +83,8 @@
       }
       location.href = `/obra/${parsed.tokenId}/${parsed.serial}`;
     });
+
+    Sello.loadStats(document.getElementById("stats"));
   </script>
 </body>
 </html>

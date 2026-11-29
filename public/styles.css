@@ -286,8 +286,106 @@ footer {
   color: var(--muted);
 }
 
+/* Impact stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+.stat {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  line-height: 1.1;
+}
+.stat-label { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+/* How it works */
+.steps {
+  list-style: none;
+  margin: 20px 0;
+  padding: 0;
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 0 0 24px 56px;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  color: var(--accent-dark);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.steps strong { display: block; font-size: 19px; margin-bottom: 2px; }
+.steps p { margin: 0; color: var(--muted); font-size: 16px; }
+
+/* Gallery grid */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.art-card {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.15s ease;
+}
+.art-card:hover { border-color: var(--accent); text-decoration: none; }
+.art-card img, .art-card .thumb-none-lg {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  background: var(--soft);
+}
+.art-card .body { padding: 14px 16px 16px; }
+.art-card .title { font-family: var(--serif); font-size: 20px; font-weight: 600; margin-bottom: 2px; }
+.art-card .artist { font-size: 15px; color: var(--muted); margin-bottom: 8px; }
+.art-card .owner { font-size: 15px; color: var(--muted); margin-top: 8px; }
+
+/* Print-only QR label */
+.print-only { display: none; }
+.print-qr { width: 200px; margin: 24px auto 0; }
+
+@media print {
+  .site-header, footer, .btn, .btn-row, .badge .mark { display: none !important; }
+  .print-only { display: block !important; }
+  body { font-size: 14px; }
+  .wrap { max-width: none; padding-bottom: 0; }
+  .badge { border-width: 2px; }
+  a { color: var(--ink); }
+}
+
 @media (min-width: 560px) {
   .btn-row { flex-direction: row; }
   .btn-row .btn { flex: 1; }
   h1 { font-size: 48px; }
+  .stats-grid { grid-template-columns: repeat(4, 1fr); }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
 }
