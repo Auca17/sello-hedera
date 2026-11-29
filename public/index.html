@@ -7,10 +7,10 @@
   <meta name="description" content="Sello certifica obras de arte en Hedera. Cada vez que tu obra cambia de manos, cobrás.">
   <meta property="og:title" content="Sello · Certificados vivos para obras de arte">
   <meta property="og:description" content="Cada vez que tu obra cambia de manos, cobrás. Certificados y regalías automáticas en Hedera.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230f6b4a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%236b1f3a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -22,25 +22,33 @@
   </header>
 
   <main class="wrap">
-    <h1>Certificados vivos<br>para obras de arte.</h1>
-    <p class="lede">Cada vez que tu obra cambia de manos, cobrás.</p>
+    <section class="hero">
+      <p class="kicker rise">Certificados vivos para obras de arte</p>
+      <h1 class="hero-title rise rise-2">Cada vez que tu obra cambia de manos, <em>cobrás.</em></h1>
+      <p class="lede rise rise-3">Sello certifica cada obra en Hedera y le paga la regalía a la artista en cada reventa. Automático, público y para siempre.</p>
+      <div class="btn-row rise rise-4">
+        <a class="btn" href="/artista">Soy artista</a>
+        <a class="btn btn-secondary" href="/galeria">Ver la galería</a>
+      </div>
+    </section>
 
-    <div class="btn-row">
-      <a class="btn" href="/artista">Soy artista</a>
-    </div>
+    <h2>Últimas obras certificadas</h2>
+    <div id="showcase" class="loading">Cargando obras…</div>
 
     <h2>Verificar una obra</h2>
-    <p>Pegá el link del certificado o ingresá el token y el número de serie.</p>
-    <form id="verify-form" novalidate>
-      <label for="obra-input">Link, token o número de serie</label>
-      <input id="obra-input" name="obra" type="text" autocomplete="off"
-             placeholder="https://…/obra/0.0.123/4  o  0.0.123/4" required>
-      <p class="hint">Ejemplo: 0.0.123/4</p>
-      <div id="verify-error"></div>
-      <div class="btn-row">
-        <button class="btn btn-secondary" type="submit">Verificar</button>
-      </div>
-    </form>
+    <div class="verify-panel">
+      <p style="margin-top:0">Pegá el link del certificado o ingresá el token y el número de serie.</p>
+      <form id="verify-form" novalidate>
+        <label for="obra-input" style="margin-top:0">Link, token o número de serie</label>
+        <input id="obra-input" name="obra" type="text" autocomplete="off"
+               placeholder="https://…/obra/0.0.123/4  o  0.0.123/4" required>
+        <p class="hint">Ejemplo: 0.0.123/4</p>
+        <div id="verify-error"></div>
+        <div class="btn-row" style="margin-top:18px">
+          <button class="btn" type="submit">Verificar</button>
+        </div>
+      </form>
+    </div>
 
     <h2>Cómo funciona</h2>
     <ol class="steps">
@@ -62,17 +70,36 @@
     <div id="stats" class="loading">Cargando estadísticas…</div>
 
     <h2>Por qué Hedera</h2>
-    <p>Las regalías son nativas de Hedera Token Service, el historial queda inmutable en Hedera Consensus Service, y cada operación cuesta una fracción de centavo.</p>
+    <div class="hedera-band">
+      <div class="hedera-item">
+        <strong>Token Service</strong>
+        <span>Regalías nativas, cobradas por la propia red.</span>
+      </div>
+      <div class="hedera-item">
+        <strong>Consensus Service</strong>
+        <span>Historial inmutable de cada evento de la obra.</span>
+      </div>
+      <div class="hedera-item">
+        <strong>Mirror Node</strong>
+        <span>Verificación pública, sin confiar en nosotros.</span>
+      </div>
+      <div class="hedera-item">
+        <strong>Fracción de centavo</strong>
+        <span>El costo de cada operación es casi nulo.</span>
+      </div>
+    </div>
   </main>
 
   <footer class="wrap">
-    <p>Sello · regalías automáticas para artistas, certificadas en Hedera.</p>
+    <p>Hecho en Mendoza · Hedera Testnet</p>
   </footer>
 
   <script src="/app.js"></script>
   <script>
     const form = document.getElementById("verify-form");
     const errorEl = document.getElementById("verify-error");
+    const showcaseEl = document.getElementById("showcase");
+
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       errorEl.innerHTML = "";
@@ -84,7 +111,42 @@
       location.href = `/obra/${parsed.tokenId}/${parsed.serial}`;
     });
 
-    Sello.loadStats(document.getElementById("stats"));
+    function renderShowcase(artworks) {
+      const recent = artworks.slice(-3).reverse();
+      if (!recent.length) {
+        showcaseEl.className = "empty";
+        showcaseEl.textContent = "Todavía no hay obras certificadas.";
+        return;
+      }
+      showcaseEl.className = "showcase";
+      showcaseEl.innerHTML = recent.map((a) => {
+        const img = a.imageUrl
+          ? `<img src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra")}" loading="lazy" onerror="this.outerHTML='<div class=&quot;thumb-none-lg&quot;></div>'">`
+          : '<div class="thumb-none-lg"></div>';
+        return `
+          <a class="art-card" href="/obra/${Sello.esc(a.tokenId)}/${Sello.esc(a.serial)}">
+            ${img}
+            <div class="body">
+              <div class="title">${Sello.esc(a.title || "Sin título")}</div>
+              <div class="artist">${Sello.esc(a.technique || "")}${a.year ? ` · ${Sello.esc(a.year)}` : ""}</div>
+            </div>
+          </a>`;
+      }).join("");
+    }
+
+    async function init() {
+      Sello.loadStats(document.getElementById("stats"));
+      try {
+        const { ok, data } = await Sello.apiGet("/api/artworks");
+        if (!ok) throw new Error();
+        renderShowcase(data.artworks || []);
+      } catch (_) {
+        showcaseEl.className = "";
+        showcaseEl.innerHTML = Sello.errorBox(Sello.GENERIC_ERROR);
+      }
+    }
+
+    init();
   </script>
 </body>
 </html>

@@ -7,10 +7,10 @@
   <meta name="description" content="Certificado vivo de una obra de arte, verificado en Hedera con Sello.">
   <meta property="og:title" content="Sello · Certificado de obra">
   <meta property="og:description" content="Obra original certificada en Hedera. Mirá su historia completa.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230f6b4a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%236b1f3a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -26,7 +26,7 @@
   </main>
 
   <footer class="wrap">
-    <p>Sello · regalías automáticas para artistas, certificadas en Hedera.</p>
+    <p>Hecho en Mendoza · Hedera Testnet</p>
   </footer>
 
   <script src="/app.js"></script>
@@ -35,20 +35,31 @@
     const params = Sello.parseObraPath();
     const shouldPoll = new URLSearchParams(location.search).get("poll") === "1";
 
-    function renderNotFound() {
-      main.innerHTML = `
-        <div class="badge badge-fail"><span class="mark">✗</span> No encontramos este certificado</div>
-        <p>Revisá el link o consultá con quien te mostró la obra.</p>
-        <div class="btn-row"><a class="btn btn-secondary" href="/">Verificar otra obra</a></div>`;
+    const SEAL_SVG = `
+      <svg class="seal" viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="40" r="38" fill="none" stroke="#6b1f3a" stroke-width="1.5"/>
+        <circle cx="40" cy="40" r="30" fill="none" stroke="#6b1f3a" stroke-width="1"/>
+        <circle cx="40" cy="40" r="34" fill="none" stroke="#6b1f3a" stroke-width="0.5"/>
+        <text x="40" y="37" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#6b1f3a">SELLO</text>
+        <text x="40" y="51" text-anchor="middle" font-family="Georgia, serif" font-size="7" letter-spacing="1.5" fill="#6b1f3a">HEDERA</text>
+      </svg>`;
+
+    function serialFmt(serial) {
+      return "N.º " + String(serial).padStart(4, "0");
     }
 
-    function eventLabel(ev) {
-      return Sello.EVENT_LABELS[ev.type] || ev.type;
+    function renderNotFound() {
+      main.innerHTML = `
+        <div class="cert rise"><div class="cert-inner">
+          <div class="badge badge-fail"><span class="mark">✗</span> No encontramos este certificado</div>
+          <p>Revisá el link o consultá con quien te mostró la obra.</p>
+          <div class="btn-row"><a class="btn btn-secondary" href="/">Verificar otra obra</a></div>
+        </div></div>`;
     }
 
     function eventDesc(ev) {
       if (ev.type === "MINT") {
-        return `Certificada por ${Sello.esc(ev.to || "el artista")}`;
+        return `Certificada por ${Sello.esc(ev.to || "la artista")}`;
       }
       if (ev.type === "TRANSFER") {
         return `${Sello.esc(ev.from || "?")} → ${Sello.esc(ev.to || "?")} · regalía mínima de 5 ℏ para la artista`;
@@ -78,11 +89,11 @@
     function render(d) {
       const a = d.artwork || {};
       const img = a.imageUrl
-        ? `<img class="art-img" src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra")}" onerror="this.remove()">`
+        ? `<img class="art-img" src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra certificada")}" onerror="this.remove()">`
         : "";
       const timeline = (d.timeline || []).map((ev) => `
         <li>
-          <div class="ev-title">${eventLabel(ev)}</div>
+          <div class="ev-title">${Sello.EVENT_LABELS[ev.type] || ev.type}</div>
           <div class="ev-meta">${eventDesc(ev)}</div>
           ${ev.hashscanUrl ? `<a href="${Sello.esc(ev.hashscanUrl)}" target="_blank" rel="noopener">Ver en HashScan ↗</a>` : ""}
         </li>`).join("");
@@ -94,26 +105,41 @@
         links.push(`<a class="btn btn-secondary" href="${Sello.esc(d.hashscan.topic)}" target="_blank" rel="noopener">Registro HCS</a>`);
       }
       main.innerHTML = `
-        <div class="badge badge-ok"><span class="mark">✓</span> Obra original certificada</div>
-        ${img}
-        <h1 style="font-size:32px">${Sello.esc(a.title || "Obra sin título")}</h1>
-        <dl class="data-list">
-          ${a.technique ? `<dt>Técnica</dt><dd>${Sello.esc(a.technique)}</dd>` : ""}
-          ${a.year ? `<dt>Año</dt><dd>${Sello.esc(a.year)}</dd>` : ""}
-          ${a.size ? `<dt>Medidas</dt><dd>${Sello.esc(a.size)}</dd>` : ""}
-          ${a.artist ? `<dt>Artista</dt><dd>${Sello.esc(a.artist)}</dd>` : ""}
-          ${d.owner ? `<dt>Dueño actual</dt><dd>${Sello.esc(d.owner.alias || "")} <span class="hint" style="display:inline">(${Sello.esc(d.owner.accountId || "")})</span></dd>` : ""}
-        </dl>
-        <h2>Historia de la obra</h2>
-        <ul class="timeline">${timeline || '<li><div class="ev-meta">Sin eventos todavía.</div></li>'}</ul>
-        <div class="royalty-total">Regalías pagadas al artista: ${Sello.hbar(d.royaltiesPaidHbar)} ℏ</div>
-        <div class="btn-row">${links.join("")}</div>
-        <div class="btn-row">
-          <button class="btn btn-secondary" id="share-btn" type="button">Compartir certificado</button>
-          <button class="btn btn-secondary" type="button" onclick="window.print()">Imprimir certificado</button>
-        </div>
-        <p id="share-msg" class="hint" role="status"></p>
-        <img class="print-qr print-only" src="/api/artworks/${Sello.esc(params.serial)}/label.png" alt="QR del certificado">`;
+        <div class="badge badge-ok rise"><span class="mark">✓</span> Obra original certificada</div>
+        <div class="cert rise rise-2"><div class="cert-inner">
+          ${SEAL_SVG}
+          <div class="cert-head">
+            <span class="cert-kicker">Certificado de autenticidad</span>
+            <span class="cert-serial">${serialFmt(params.serial)}</span>
+          </div>
+          ${img}
+          <h1 style="font-size:32px">${Sello.esc(a.title || "Obra sin título")}</h1>
+          <dl class="data-list">
+            ${a.technique ? `<div><dt>Técnica</dt><dd>${Sello.esc(a.technique)}</dd></div>` : ""}
+            ${a.year ? `<div><dt>Año</dt><dd>${Sello.esc(a.year)}</dd></div>` : ""}
+            ${a.size ? `<div><dt>Medidas</dt><dd>${Sello.esc(a.size)}</dd></div>` : ""}
+            ${a.artist ? `<div><dt>Artista</dt><dd>${Sello.esc(a.artist)}</dd></div>` : ""}
+          </dl>
+          ${d.owner ? `
+          <div class="owner-block">
+            <span class="cert-kicker">Dueño actual</span>
+            <div class="owner-name">${Sello.esc(d.owner.alias || "")}</div>
+            <span class="hint" style="display:inline">${Sello.esc(d.owner.accountId || "")}</span>
+          </div>` : ""}
+          <h2>Procedencia</h2>
+          <ul class="timeline">${timeline || '<li><div class="ev-meta">Sin eventos todavía.</div></li>'}</ul>
+          <div class="callout">
+            <div class="callout-num">${Sello.hbar(d.royaltiesPaidHbar)} ℏ</div>
+            <div class="callout-text">La artista ya cobró estas regalías por esta obra.</div>
+          </div>
+          <div class="btn-row">${links.join("")}</div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="share-btn" type="button">Compartir certificado</button>
+            <button class="btn btn-secondary" type="button" onclick="window.print()">Imprimir certificado</button>
+          </div>
+          <p id="share-msg" class="hint" role="status"></p>
+          <img class="print-qr print-only" src="/api/artworks/${Sello.esc(params.serial)}/label.png" alt="QR del certificado">
+        </div></div>`;
       document.getElementById("share-btn").addEventListener("click", shareCert);
       document.title = `Sello · ${a.title || "Certificado"}`;
     }

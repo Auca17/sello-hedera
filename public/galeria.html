@@ -7,10 +7,10 @@
   <meta name="description" content="Galería pública de obras de arte certificadas en Hedera con Sello.">
   <meta property="og:title" content="Sello · Galería de obras certificadas">
   <meta property="og:description" content="Obras de arte certificadas en Hedera. Cada reventa le paga regalías a la artista.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230f6b4a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%236b1f3a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -22,48 +22,74 @@
   </header>
 
   <main class="wrap">
-    <h1>Galería</h1>
-    <p class="lede">Obras certificadas en Hedera, con su historia completa a la vista.</p>
+    <h1 class="rise">Galería</h1>
+    <p class="lede rise rise-2">Obras certificadas en Hedera, con su historia completa a la vista.</p>
 
     <div id="stats" class="loading">Cargando estadísticas…</div>
 
     <h2>Obras certificadas</h2>
+    <div class="pills" id="filters" role="group" aria-label="Filtrar por estado" hidden>
+      <button class="pill pill-active" type="button" data-filter="all">Todas</button>
+      <button class="pill" type="button" data-filter="artist">En poder del artista</button>
+      <button class="pill" type="button" data-filter="sold">Vendidas</button>
+      <button class="pill" type="button" data-filter="resold">Revendidas</button>
+    </div>
     <div id="grid" class="loading">Cargando obras…</div>
   </main>
 
   <footer class="wrap">
-    <p>Sello · regalías automáticas para artistas, certificadas en Hedera.</p>
+    <p>Hecho en Mendoza · Hedera Testnet</p>
   </footer>
 
   <script src="/app.js"></script>
   <script>
     const gridEl = document.getElementById("grid");
+    const filtersEl = document.getElementById("filters");
+    let artworks = [];
+    let artistAlias = "";
+    let filter = "all";
 
-    function renderGrid(artworks, artistAlias) {
-      if (!artworks.length) {
+    function cardHtml(a) {
+      const chipClass = { artist: "chip-artist", sold: "chip-sold", resold: "chip-resold" }[a.status] || "";
+      const label = Sello.STATUS_LABELS[a.status] || a.status;
+      const img = a.imageUrl
+        ? `<img src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra")}" loading="lazy" onerror="this.outerHTML='<div class=&quot;thumb-none-lg&quot;></div>'">`
+        : '<div class="thumb-none-lg"></div>';
+      const meta = [a.technique, a.year].filter(Boolean).map(Sello.esc).join(" · ");
+      const artist = a.artist || artistAlias;
+      return `
+        <a class="art-card" href="/obra/${Sello.esc(a.tokenId)}/${Sello.esc(a.serial)}">
+          ${img}
+          <div class="body">
+            <div class="title">${Sello.esc(a.title || "Sin título")}</div>
+            <div class="artist">${artist ? `${Sello.esc(artist)}${meta ? " · " : ""}` : ""}${meta}</div>
+            <span class="chip ${chipClass}">${label}</span>
+            ${a.owner ? `<div class="owner">Dueño actual: ${Sello.esc(a.owner.alias || a.owner.accountId || "")}</div>` : ""}
+          </div>
+        </a>`;
+    }
+
+    function renderGrid() {
+      const list = filter === "all" ? artworks : artworks.filter((a) => a.status === filter);
+      if (!list.length) {
         gridEl.className = "empty";
-        gridEl.textContent = "Todavía no hay obras certificadas.";
+        gridEl.textContent = artworks.length
+          ? "No hay obras con este estado."
+          : "Todavía no hay obras certificadas.";
         return;
       }
       gridEl.className = "gallery-grid";
-      gridEl.innerHTML = artworks.map((a) => {
-        const chipClass = { artist: "chip-artist", sold: "chip-sold", resold: "chip-resold" }[a.status] || "";
-        const label = Sello.STATUS_LABELS[a.status] || a.status;
-        const img = a.imageUrl
-          ? `<img src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra")}" loading="lazy" onerror="this.outerHTML='<div class=&quot;thumb-none-lg&quot;></div>'">`
-          : '<div class="thumb-none-lg"></div>';
-        return `
-          <a class="art-card" href="/obra/${Sello.esc(a.tokenId)}/${Sello.esc(a.serial)}">
-            ${img}
-            <div class="body">
-              <div class="title">${Sello.esc(a.title || "Sin título")}</div>
-              ${artistAlias ? `<div class="artist">${Sello.esc(artistAlias)}</div>` : ""}
-              <span class="chip ${chipClass}">${label}</span>
-              ${a.owner ? `<div class="owner">Dueño actual: ${Sello.esc(a.owner.alias || a.owner.accountId || "")}</div>` : ""}
-            </div>
-          </a>`;
-      }).join("");
+      gridEl.innerHTML = list.map(cardHtml).join("");
     }
+
+    filtersEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      filter = btn.dataset.filter;
+      filtersEl.querySelectorAll(".pill").forEach((p) =>
+        p.classList.toggle("pill-active", p === btn));
+      renderGrid();
+    });
 
     async function init() {
       Sello.loadStats(document.getElementById("stats"));
@@ -74,12 +100,13 @@
           Sello.apiGet("/api/config"),
         ]);
         if (!artRes.ok) throw new Error();
-        let artistAlias = "";
         if (cfgRes.ok && cfgRes.data && Array.isArray(cfgRes.data.accounts)) {
           const artist = cfgRes.data.accounts.find((a) => a.key === "artist");
           if (artist) artistAlias = artist.alias;
         }
-        renderGrid(artRes.data.artworks || [], artistAlias);
+        artworks = artRes.data.artworks || [];
+        filtersEl.hidden = !artworks.length;
+        renderGrid();
       } catch (_) {
         gridEl.className = "";
         gridEl.innerHTML = Sello.errorBox(Sello.GENERIC_ERROR);

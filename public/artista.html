@@ -7,10 +7,10 @@
   <meta name="description" content="Certificá tu obra en Hedera con Sello y cobrá regalías en cada reventa.">
   <meta property="og:title" content="Sello · Certificar una obra">
   <meta property="og:description" content="Certificá tu obra en Hedera y cobrá regalías en cada reventa.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230f6b4a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%236b1f3a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -22,30 +22,33 @@
   </header>
 
   <main class="wrap">
-    <h1>Certificá tu obra</h1>
-    <p class="lede">Registrá la obra en Hedera y queda sellada para siempre.</p>
+    <p class="kicker rise">Estudio de la artista</p>
+    <h1 class="rise rise-2">Certificá tu obra</h1>
+    <p class="lede rise rise-3">La registrás en Hedera y queda sellada para siempre.</p>
 
-    <form id="mint-form" novalidate>
-      <label for="f-title">Título</label>
-      <input id="f-title" type="text" required placeholder="Atardecer en el puerto">
+    <div class="card rise rise-4" style="margin-top:24px">
+      <form id="mint-form" novalidate>
+        <label for="f-title" style="margin-top:0">Título</label>
+        <input id="f-title" type="text" required placeholder="Atardecer en el puerto">
 
-      <label for="f-technique">Técnica</label>
-      <input id="f-technique" type="text" required placeholder="Óleo sobre tela">
+        <label for="f-technique">Técnica</label>
+        <input id="f-technique" type="text" required placeholder="Óleo sobre tela">
 
-      <label for="f-year">Año</label>
-      <input id="f-year" type="number" min="1800" max="2100" required placeholder="2025">
+        <label for="f-year">Año</label>
+        <input id="f-year" type="number" min="1800" max="2100" required placeholder="2025">
 
-      <label for="f-size">Medidas</label>
-      <input id="f-size" type="text" required placeholder="60x80 cm">
+        <label for="f-size">Medidas</label>
+        <input id="f-size" type="text" required placeholder="60x80 cm">
 
-      <label for="f-image">URL de foto</label>
-      <input id="f-image" type="url" required placeholder="https://…/foto.jpg">
+        <label for="f-image">URL de foto</label>
+        <input id="f-image" type="url" required placeholder="https://…/foto.jpg">
 
-      <div id="mint-status"></div>
-      <div class="btn-row">
-        <button class="btn btn-block" id="mint-btn" type="submit">Certificar obra</button>
-      </div>
-    </form>
+        <div id="mint-status"></div>
+        <div class="btn-row">
+          <button class="btn btn-block" id="mint-btn" type="submit">Certificar obra</button>
+        </div>
+      </form>
+    </div>
 
     <div id="mint-result"></div>
 
@@ -55,7 +58,7 @@
   </main>
 
   <footer class="wrap">
-    <p>Sello · regalías automáticas para artistas, certificadas en Hedera.</p>
+    <p>Hecho en Mendoza · Hedera Testnet</p>
   </footer>
 
   <script src="/app.js"></script>
@@ -77,7 +80,7 @@
         const chipClass = { artist: "chip-artist", sold: "chip-sold", resold: "chip-resold" }[a.status] || "";
         const label = Sello.STATUS_LABELS[a.status] || a.status;
         const img = a.imageUrl
-          ? `<img src="${Sello.esc(a.imageUrl)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;thumb-none&quot;></div>'">`
+          ? `<img src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra")}" loading="lazy" onerror="this.outerHTML='<div class=&quot;thumb-none&quot;></div>'">`
           : '<div class="thumb-none"></div>';
         const obraPath = `/obra/${Sello.esc(a.tokenId)}/${Sello.esc(a.serial)}`;
         return `
@@ -122,7 +125,7 @@
           size: document.getElementById("f-size").value.trim(),
           imageUrl: document.getElementById("f-image").value.trim(),
         };
-        const { ok, status, data } = await Sello.apiPost("/api/artworks", body);
+        const { ok, data } = await Sello.apiPost("/api/artworks", body);
         statusEl.innerHTML = "";
         if (!ok) {
           const msg = (data && data.error) || Sello.GENERIC_ERROR;
@@ -130,14 +133,14 @@
           return;
         }
         resultEl.innerHTML = `
-          <div class="card success-card">
+          <div class="card success-card rise">
             <h3 style="margin-top:0">✓ Obra certificada</h3>
-            <p><strong>${Sello.esc(data.title || body.title)}</strong> ya está sellada en Hedera.</p>
+            <p><strong>${Sello.esc(body.title)}</strong> ya está sellada en Hedera.</p>
             <div class="btn-row">
               <a class="btn" href="${Sello.esc(data.verifyUrl || `/obra/${data.tokenId}/${data.serial}`)}">Ver certificado</a>
               <a class="btn btn-secondary" href="${Sello.esc(data.hashscanUrl)}" target="_blank" rel="noopener">Ver en HashScan</a>
             </div>
-            <div class="links" style="display:flex;gap:16px;margin-top:16px;font-size:15px">
+            <div class="links" style="display:flex;gap:18px;margin-top:18px;font-size:15px">
               <a href="/api/artworks/${data.serial}/label.png" target="_blank" rel="noopener">Etiqueta QR (PNG)</a>
               <a href="/api/artworks/${data.serial}/label.pdf" target="_blank" rel="noopener">Etiqueta QR (PDF)</a>
             </div>
