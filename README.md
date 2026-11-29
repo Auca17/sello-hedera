@@ -35,8 +35,10 @@ royalty**, enforced by Hedera Token Service instead of trust.
 9. **Printable A4 certificate** (`/api/artworks/:serial/certificate.pdf`) with photo, provenance, royalties, official registry and QR.
 10. **Live Hedera activity feed** (`/api/activity`) and **artist earnings curve** (`/api/earnings`: primary sales + HTS royalties read from the Mirror Node).
 11. **Royalty simulator, in-browser QR scanner and link previews**: each certificate link unfurls on WhatsApp/X with the artwork photo.
-12. **Public gallery** (`/galeria`) with impact stats (pieces, resales, royalties paid, Hedera events), all read from Hedera.
-13. Every event (MINT / SALE / RESALE / TRANSFER / VERIFY) is appended to an **HCS topic** as an immutable provenance log.
+12. **Embeddable widget for galleries** (`/widget.js`, demo at `/embed`) and **SVG badge** (`/api/artworks/:serial/badge.svg`): galleries show live Sello verification on their own sites.
+13. **Artist profile** (`/artistas/lucia-ferrer`) and **pitch mode** (`/pitch`, keyboard slides with live Hedera data).
+14. **Public gallery** (`/galeria`) with impact stats (pieces, resales, royalties paid, Hedera events), all read from Hedera.
+15. Every event (MINT / SALE / RESALE / TRANSFER / VERIFY) is appended to an **HCS topic** as an immutable provenance log.
 
 ## Hedera usage
 | Service | Usage |
@@ -65,6 +67,7 @@ npm run setup             # creates demo accounts, HCS topic and the royalty NFT
 npm run registry          # compiles + deploys the SelloRegistry contract and registers the collection
 npm run fund              # tops up the demo buyers to 300 ℏ (run before a live demo)
 npm run e2e               # fund + mint -> sale 100 ℏ -> resale 200 ℏ -> unpaid transfer, asserts fees via Mirror Node
+npm test                  # unit tests (no network, no HBAR spent)
 npm start                 # http://localhost:3000
 ```
 Pages: `/` (home) · `/artista` (certify and list pieces) · `/obra/:tokenId/:serial` (QR verification) ·
