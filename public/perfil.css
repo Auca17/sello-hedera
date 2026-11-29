@@ -1,0 +1,146 @@
+/* Perfil público de artista — sobre los tokens de styles.css. Mobile-first (375px). */
+
+/* ---------- Hero ---------- */
+.pf-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+  padding: 10px 0 4px;
+}
+.pf-portrait { flex-shrink: 0; }
+.pf-portrait img,
+.pf-initials {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 32px -22px rgba(28, 21, 23, 0.5);
+}
+.pf-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.pf-initials[hidden] { display: none; }
+.pf-portrait img[hidden] { display: none; }
+.pf-name {
+  font-family: var(--serif);
+  font-size: clamp(38px, 9vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin: 0 0 8px;
+}
+.pf-tag {
+  color: var(--muted);
+  font-size: 18px;
+  margin: 0 0 18px;
+}
+.pf-verified {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: #f7edf1;
+  color: var(--accent-dark);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.pf-verified:hover { background: var(--accent); color: #fff; text-decoration: none; }
+
+/* ---------- Bio ---------- */
+.pf-bio { margin-top: 36px; max-width: 36em; }
+.pf-demo {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.pf-demo-inline { font-size: 13px; }
+
+/* ---------- Stats ---------- */
+.pf-stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin: 34px 0 4px;
+}
+.pf-stat {
+  padding: 18px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.pf-stat:last-child { border-bottom: none; }
+
+/* ---------- Quote ---------- */
+.pf-quote {
+  margin: 48px 0;
+  padding: 4px 0 4px 22px;
+  border-left: 3px solid var(--accent);
+}
+.pf-quote p {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(21px, 5.6vw, 26px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+}
+.pf-quote cite {
+  font-style: normal;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* ---------- CTA ---------- */
+.pf-cta {
+  border: 1px solid var(--accent);
+  border-left-width: 5px;
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 26px 24px 28px;
+  margin: 52px 0 8px;
+}
+.pf-cta h2 { margin: 0 0 10px; }
+.pf-cta p { color: var(--muted); margin-bottom: 20px; }
+
+/* ---------- Works grid tweaks ---------- */
+#pf-obras .art-card .chip { margin-top: 4px; }
+
+/* ---------- Timeline (compact variant) ---------- */
+#pf-historia .timeline li { padding-bottom: 22px; }
+
+@media (min-width: 560px) {
+  .pf-hero {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 28px;
+  }
+  .pf-stats { grid-template-columns: repeat(3, 1fr); }
+  .pf-stat {
+    border-bottom: none;
+    border-right: 1px solid var(--line);
+    padding: 22px 14px;
+    text-align: center;
+  }
+  .pf-stat:last-child { border-right: none; }
+}
