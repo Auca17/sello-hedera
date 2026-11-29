@@ -1,7 +1,7 @@
 // End-to-end proof on Hedera testnet: mint -> primary sale (100 HBAR) -> resale (200 HBAR).
 // Asserts ownership, the 97/3 split, the 10% + 1% HTS royalties and the HCS event order via Mirror Node.
 import { demoAccounts, operator, txUrl, toMirrorTxId, HASHSCAN } from '../server/config.js';
-import { createArtwork, sellArtwork } from '../server/service.js';
+import { createArtwork, sellArtwork, transferArtwork } from '../server/service.js';
 import { getClient } from '../server/hedera.js';
 import { getNft, getTransaction, topicEvents, assessedTo } from '../server/mirror.js';
 
@@ -69,10 +69,17 @@ const events = await retry('HCS events', async () => {
 });
 check(events.map((e) => e.type).join(',') === 'MINT,SALE,RESALE', `HCS log in order: ${events.map((e) => e.type).join(' -> ')}`);
 
+console.log('5) Gift transfer Martín -> Galería Andes WITHOUT payment...');
+const gift = await transferArtwork(String(minted.serial), { to: 'buyerA' });
+console.log(`   ${gift.hashscanUrl}`);
+const giftTx = await retry('gift tx', () => getTransaction(toMirrorTxId(gift.txId)));
+check(assessedTo(giftTx, artist) === 5n * HBAR, `HTS fallback fee: artist received 5 HBAR on an unpaid transfer — ${Number(assessedTo(giftTx, artist)) / 1e8}`);
+
 console.log('\nHashScan links:');
 console.log(`  Mint:    ${txUrl(minted.txId)}`);
 console.log(`  Sale:    ${txUrl(sale.txId)}`);
 console.log(`  Resale:  ${txUrl(resale.txId)}`);
+console.log(`  Gift:    ${txUrl(gift.txId)}`);
 console.log(`  NFT:     ${HASHSCAN}/token/${tokenId}/${minted.serial}`);
 console.log(`  Topic:   ${HASHSCAN}/topic/${process.env.TOPIC_ID}`);
 console.log(`  Verify:  ${minted.verifyUrl}`);

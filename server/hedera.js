@@ -112,6 +112,27 @@ export async function sell({ serial, seller, buyer, priceHbar }) {
   return { type, txId, split };
 }
 
+/**
+ * Transfers the NFT WITHOUT any HBAR payment (gift / off-market deal).
+ * Because no fungible value is exchanged, HTS charges the royalty FALLBACK fee to the receiver
+ * and pays it to the artist: nobody can move a certified piece and skip the artist.
+ */
+export async function giftTransfer({ serial, from, to }) {
+  const c = getClient();
+  const tid = tokenId();
+  const tx = new TransferTransaction()
+    .setTransactionId(TransactionId.generate(to.id))
+    .addNftTransfer(tid, serial, from.id, to.id)
+    .freezeWith(c);
+  await tx.sign(from.privateKey);
+  await tx.sign(to.privateKey);
+  const res = await tx.execute(c);
+  await res.getReceipt(c);
+  const txId = res.transactionId.toString();
+  await submitEvent({ type: 'TRANSFER', tokenId: tid.toString(), serial, txId, from: from.id.toString(), to: to.id.toString() });
+  return { txId };
+}
+
 function toHbar(tinybars) {
   return Number(tinybars) / Number(TINYBARS_PER_HBAR);
 }

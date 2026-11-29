@@ -1,11 +1,35 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": { "api/index.js": { "maxDuration": 60, "includeFiles": "public/**" } },
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60,
+      "includeFiles": "public/**"
+    }
+  },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.js" },
-    { "source": "/m/(.*)", "destination": "/api/index.js" },
-    { "source": "/artista", "destination": "/artista.html" },
-    { "source": "/obra/:tokenId/:serial/vender", "destination": "/vender.html" },
-    { "source": "/obra/:tokenId/:serial", "destination": "/obra.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/m/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/artista",
+      "destination": "/artista.html"
+    },
+    {
+      "source": "/galeria",
+      "destination": "/galeria.html"
+    },
+    {
+      "source": "/obra/:tokenId/:serial/vender",
+      "destination": "/vender.html"
+    },
+    {
+      "source": "/obra/:tokenId/:serial",
+      "destination": "/obra.html"
+    }
   ]
 }

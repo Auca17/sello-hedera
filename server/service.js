@@ -1,7 +1,9 @@
 // Application use cases: combine Hedera writes (hedera.js) with Mirror Node reads (mirror.js).
 import crypto from 'node:crypto';
 import { demoAccounts, publicAccount, txUrl, toMirrorTxId, HASHSCAN, operator, ARTIST_NAME } from './config.js';
-import { mintArtwork, sell, currentOwner, tokenId } from './hedera.js';
+import { mintArtwork, sell, giftTransfer, currentOwner, tokenId } from './hedera.js';
+
+const FALLBACK_FEE_HBAR = 5;
 import { topicEvents, getTransaction, assessedTo, listNfts, getNft } from './mirror.js';
 
 // Recently minted artworks, so they appear before the Mirror Node catches up.
@@ -109,14 +111,17 @@ export async function getMetadata(artworkId) {
 
 function statusOf(events, serial) {
   const types = events.filter((e) => e.serial === serial).map((e) => e.type);
-  if (types.includes('RESALE')) return 'resold';
+  if (types.includes('RESALE') || types.includes('TRANSFER')) return 'resold';
   if (types.includes('SALE')) return 'sold';
   return 'artist';
 }
 
+// Events whose transaction carries HTS custom fees (royalty or fallback fee).
+const ROYALTY_EVENTS = new Set(['RESALE', 'TRANSFER']);
+
 async function royaltiesFor(events, serialFilter) {
   const artistId = demoAccounts().artist.id.toString();
-  const resales = events.filter((e) => e.type === 'RESALE' && (serialFilter == null || e.serial === serialFilter));
+  const resales = events.filter((e) => ROYALTY_EVENTS.has(e.type) && (serialFilter == null || e.serial === serialFilter));
   const txs = await Promise.all(resales.map((e) => getTransaction(toMirrorTxId(e.txId)).catch(() => null)));
   const tinybars = txs.reduce((sum, tx) => sum + assessedTo(tx, artistId), 0n);
   return Number(tinybars) / 1e8;
@@ -203,5 +208,53 @@ export async function sellArtwork(serialStr, body) {
   return {
     type, txId, hashscanUrl: txUrl(txId),
     from: publicAccount(seller), to: publicAccount(buyer), priceHbar: price, split,
+  };
+}
+
+async function ownedDemoAccount(serial) {
+  let ownerId;
+  try {
+    ownerId = await currentOwner(serial);
+  } catch {
+    throw new HttpError(404, 'No encontramos ese certificado.');
+  }
+  const owner = accountByIdStr(ownerId);
+  if (!owner) throw new HttpError(400, 'El dueño actual no es una cuenta de la demo.');
+  return owner;
+}
+
+export async function transferArtwork(serialStr, body) {
+  const serial = Number.parseInt(serialStr, 10);
+  if (!Number.isInteger(serial) || serial < 1) throw new HttpError(400, 'Número de serie inválido.');
+  const accounts = demoAccounts();
+  const to = accounts[body.to];
+  if (!to || body.to === 'artist') throw new HttpError(400, 'Destinatario inválido.');
+  const from = await ownedDemoAccount(serial);
+  if (from.key === 'artist') throw new HttpError(400, 'La artista vende desde "Vender": la primera venta no paga regalía.');
+  if (from.id.toString() === to.id.toString()) throw new HttpError(400, 'El destinatario ya es el dueño de la obra.');
+  const { txId } = await giftTransfer({ serial, from, to });
+  return { type: 'TRANSFER', txId, hashscanUrl: txUrl(txId), from: publicAccount(from), to: publicAccount(to), fallbackFeeHbar: FALLBACK_FEE_HBAR };
+}
+
+export async function getStats() {
+  const tid = process.env.TOKEN_ID;
+  const all = await topicEvents(process.env.TOPIC_ID);
+  const events = all.filter((e) => e.tokenId === tid);
+  const count = (t) => events.filter((e) => e.type === t).length;
+  const platformId = operator().id.toString();
+  const feeTxs = await Promise.all(events.filter((e) => ROYALTY_EVENTS.has(e.type))
+    .map((e) => getTransaction(toMirrorTxId(e.txId)).catch(() => null)));
+  const platformRoyalties = feeTxs.reduce((s, tx) => s + assessedTo(tx, platformId), 0n);
+  const primaryFees = events.filter((e) => e.type === 'SALE')
+    .reduce((s, e) => s + (BigInt(e.priceHbar) * 100_000_000n * 3n) / 100n, 0n);
+  return {
+    artworks: count('MINT'),
+    sales: count('SALE'),
+    resales: count('RESALE'),
+    transfers: count('TRANSFER'),
+    volumeHbar: events.reduce((s, e) => s + (e.priceHbar || 0), 0),
+    royaltiesHbar: await royaltiesFor(events, null),
+    platformHbar: Number(platformRoyalties + primaryFees) / 1e8,
+    topicMessages: all.length,
   };
 }

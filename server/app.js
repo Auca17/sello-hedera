@@ -4,7 +4,7 @@ import express from 'express';
 import cors from 'cors';
 import { assertTestnet } from './config.js';
 import {
-  getConfig, createArtwork, listArtworks, verify, sellArtwork, getMetadata, HttpError,
+  getConfig, createArtwork, listArtworks, verify, sellArtwork, transferArtwork, getStats, getMetadata, HttpError,
 } from './service.js';
 import { labelPng, labelPdf, verifyUrlFor } from './labels.js';
 
@@ -42,6 +42,10 @@ app.post('/api/artworks', wrap(async (req, res) => {
 app.post('/api/artworks/:serial/sell', wrap(async (req, res) => {
   res.json(await exclusive(() => sellArtwork(req.params.serial, req.body || {})));
 }));
+app.post('/api/artworks/:serial/transfer', wrap(async (req, res) => {
+  res.json(await exclusive(() => transferArtwork(req.params.serial, req.body || {})));
+}));
+app.get('/api/stats', wrap(async (_req, res) => res.json(await getStats())));
 app.get('/api/verify/:tokenId/:serial', wrap(async (req, res) => {
   const data = await verify(req.params.tokenId, req.params.serial);
   if (!data) return res.status(404).json({ found: false });
@@ -69,6 +73,7 @@ app.get('/api/artworks/:serial/label.pdf', label('pdf'));
 app.use(express.static(publicDir));
 const page = (file) => (_req, res) => res.sendFile(path.join(publicDir, file));
 app.get('/artista', page('artista.html'));
+app.get('/galeria', page('galeria.html'));
 app.get('/obra/:tokenId/:serial/vender', page('vender.html'));
 app.get('/obra/:tokenId/:serial', page('obra.html'));
 

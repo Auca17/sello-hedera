@@ -11,7 +11,8 @@
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "setup": "node scripts/setup.js",
-    "e2e": "node scripts/e2e.js"
+    "fund": "node scripts/fund.js",
+    "e2e": "node scripts/fund.js && node scripts/e2e.js"
   },
   "license": "MIT",
   "dependencies": {
