@@ -75,3 +75,11 @@ Timeline events in /api/verify may now include `"type": "TRANSFER"` (priceHbar n
 If `tokenId` is NOT Sello's collection but the NFT exists on Hedera, the API returns 200 with:
 `{ "found": true, "counterfeit": true, "tokenId", "serial", "tokenName": "Sello · Lucía Ferrer", "owner": { "accountId", "alias", "key": null }, "artwork": null, "timeline": [], "royaltiesPaidHbar": 0, "registry": { "official": false, "contractId", "hashscanUrl" }, "hashscan": { "token": "..." } }`
 The UI must then show a RED "✗ Certificado NO oficial" state instead of the green badge.
+
+## Round 6 (read-only, free)
+### GET /api/activity?limit=20
+Latest Sello events on the HCS topic (newest first), curated (no test/hidden pieces):
+`{ "events": [ { "type": "MINT"|"SALE"|"RESALE"|"TRANSFER"|"VERIFY", "serial": 10, "title": "Zonda", "imageUrl": "...", "from": "alias|null", "to": "alias|null", "priceHbar": 90|null, "consensusTimestamp": "1795913123.266026981", "hashscanUrl": "https://hashscan.io/testnet/transaction/..." } ] }`
+### GET /api/earnings
+Artist income over time (primary sales 97 % + HTS royalties/fallback fees), oldest first, cumulative:
+`{ "artist": "Lucía Ferrer", "totalHbar": 123.5, "royaltiesHbar": 15, "primaryHbar": 108.5, "points": [ { "ts": "2026-11-28T22:10:00.000Z", "kind": "primary"|"royalty", "amountHbar": 38.8, "cumulativeHbar": 38.8, "title": "Zonda", "serial": 10 } ] }`
