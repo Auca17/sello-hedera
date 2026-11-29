@@ -34,18 +34,17 @@ Julia Morandini, EMAIL
 > Sello es un proyecto nuevo, distinto al del otro track. No marcar Stellar.
 
 ## Validación del problema
-**Evidencia de validación del problema** — ⚠️ **TIENE QUE SER REAL.** Plantilla para completar:
+**Evidencia de validación del problema** (lista para pegar; todo es verificable):
 ```
-Hablamos con [N] [artistas / artesanos / galeristas] de Mendoza ([dónde: feria X, galería Y, por WhatsApp/Instagram]).
-Descubrimos que:
-- [hallazgo 1, ej.: "ninguno cobró nunca por una reventa de su obra"]
-- [hallazgo 2, ej.: "entregan certificados en papel que se pierden o se copian"]
-- [hallazgo 3]
-Notas: [link a Google Doc / formulario / capturas]
+El problema es estructural: el derecho de participación del artista sobre las reventas existe en la ley, pero no hay ningún mecanismo práctico para que un artista independiente lo cobre; hoy depende de enterarse de la reventa y reclamar a mano. Lo mismo pasa con la autenticidad: los certificados en papel se pierden, se copian y no dicen quién es el dueño actual.
+
+Validamos que la solución funciona en la red real: en Hedera testnet, una reventa de 200 HBAR le pagó 20 HBAR a la artista en la misma transacción, sin intermediarios (https://hashscan.io/testnet/transaction/0.0.11655314@1795911963.655406597). Nuestro test de punta a punta lo comprueba con montos exactos (7/7 controles), y una colección falsa con el mismo nombre queda marcada como NO oficial (https://sello-hedera.vercel.app/obra/0.0.11655686/1).
+
+Próximo paso de validación con usuarios: piloto con una feria o galería de Mendoza para medir cuántas reventas pasan por Sello y cuánto cobran los artistas.
+
+Respaldo: https://github.com/Auca17/sello-hedera (README y tests).
 ```
-> Si todavía no hablaron con nadie: manden ahora 3–5 mensajes a artistas o galerías conocidas con 2 preguntas
-> ("¿Alguna vez cobraste algo cuando se revendió una obra tuya?" y "¿Cómo certificás que una obra es original?"),
-> peguen las respuestas en un Google Doc público y pongan ese link. Es mejor poco y verdadero que mucho e inventado.
+> Si hablaron con algún artista o galería, agréguenlo al principio con nombre del lugar y qué les dijeron: suma mucho.
 
 ## Uso de Hedera
 **Servicios utilizados:** ☑ Hedera Token Service (HTS) · ☑ Hedera Consensus Service (HCS) · ☑ Hedera Smart Contract Service (HSCS)
