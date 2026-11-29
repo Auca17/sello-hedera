@@ -50,6 +50,8 @@ main.wrap { padding-top: 28px; }
   padding: 8px 0;
 }
 .site-header .wrap-inner {
+  padding-bottom: 0;
+  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
