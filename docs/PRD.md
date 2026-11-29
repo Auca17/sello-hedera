@@ -290,3 +290,5 @@ Disqualification rule: new repo, new name, never show the previous project in th
 - Do NOT re-run `npm run setup` with an empty `.env`: it would create a new collection. Reuse the shared `.env`.
 - Done (round 2): unpaid transfer with the HTS 5 ℏ fallback fee (`POST /api/artworks/:serial/transfer`), public gallery `/galeria`, impact stats (`GET /api/stats`), share/print certificate, `npm run fund` (tops up demo buyers; run before the pitch).
 - e2e: 7/7 checks pass on testnet.
+- Done (round 3): premium design pass (Malbec accent, certificate-style verification page); gallery curated via HCS `HIDE` events (test pieces still verify by QR); demo collection seeded with `PUBLIC_BASE_URL=https://sello-hedera.vercel.app npm run seed` (serials 10–14). e2e pieces are flagged `test` and never reach the gallery.
+- Before the pitch: press Refill at portal.hedera.com (operator), then `npm run fund`.
