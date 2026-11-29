@@ -73,6 +73,8 @@ if (!process.env.TOKEN_ID) {
     .setAdminKey(op.key.publicKey)
     .setSupplyKey(op.key.publicKey)
     .setCustomFees([royaltyArtist, royaltyPlatform])
+    // Token create with custom fees costs ~USD 2 (≈40 HBAR); the SDK default cap is lower.
+    .setMaxTransactionFee(new Hbar(60))
     .freezeWith(client);
   await tx.sign(acc.artist.privateKey);
   const { tokenId } = await (await tx.execute(client)).getReceipt(client);
