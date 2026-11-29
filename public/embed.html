@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sello en tu web · Widget de verificación para galerías</title>
+  <meta name="description" content="Pegá dos líneas en tu sitio y cada obra muestra su certificado Sello verificado en vivo desde Hedera.">
+  <meta property="og:title" content="Sello en tu web">
+  <meta property="og:description" content="Widget de verificación de certificados Sello para galerías.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%236b1f3a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/widget.js" defer></script>
+  <style>
+    .widget-row { display: flex; flex-wrap: wrap; gap: 20px; margin: 20px 0 8px; }
+    .snippet-wrap { position: relative; margin: 18px 0 10px; }
+    .snippet {
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 10px;
+      padding: 20px 22px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 0;
+      white-space: pre;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(246, 241, 232, 0.35);
+      background: transparent;
+      color: var(--paper);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--paper); }
+    .demo-dark {
+      background: var(--ink);
+      border-radius: 10px;
+      padding: 26px 24px;
+      margin: 20px 0 8px;
+    }
+    .badge-demo img { display: block; margin: 14px 0; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap wrap-inner">
+      <a class="brand" href="/">Sello<span>.</span></a>
+      <nav class="site-nav" aria-label="Principal">
+        <span class="nav-links"><a href="/">Inicio</a><a href="/galeria">Galería</a><a href="/galerias">Para galerías</a><a href="/artista">Soy artista</a></span>
+        <details class="nav-menu">
+          <summary><span class="nav-burger" aria-hidden="true"></span><span class="sr-only">Menú</span></summary>
+          <div class="nav-panel">
+            <a href="/">Inicio</a>
+            <a href="/galeria">Galería</a>
+            <a href="/galerias">Para galerías</a>
+            <a href="/artista">Soy artista</a>
+          </div>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="kicker rise">Sello en tu web</p>
+      <h1 class="hero-title rise rise-2">Tu catálogo, <em>verificado en vivo.</em></h1>
+      <p class="lede rise rise-3">Pegá dos líneas en tu sitio y cada obra muestra su certificado Sello directo desde Hedera: propietario actual, regalías pagadas y estado oficial.</p>
+    </section>
+
+    <h2>El widget, en vivo</h2>
+    <p>Estas tarjetas se renderizan solas y se actualizan con cada carga. La tercera muestra lo que ve un comprador cuando el token <strong>no</strong> es de la colección oficial.</p>
+    <div class="widget-row">
+      <div data-sello-token="0.0.11655320" data-sello-serial="10"></div>
+      <div data-sello-token="0.0.11655320" data-sello-serial="12"></div>
+      <div data-sello-token="0.0.11655686" data-sello-serial="1"></div>
+    </div>
+    <p class="hint">Widgets reales consultando la API de Sello en Hedera Testnet.</p>
+
+    <h2>Pegá y listo</h2>
+    <p>Un script y un <code>div</code> por obra. Sin dependencias, sin iframes: el widget corre aislado dentro de la página.</p>
+    <div class="snippet-wrap">
+      <pre class="snippet" id="snippet">&lt;script src="https://sello-hedera.vercel.app/widget.js" defer&gt;&lt;/script&gt;
+&lt;div data-sello-token="0.0.11655320" data-sello-serial="10"&gt;&lt;/div&gt;</pre>
+      <button class="copy-btn" type="button" id="copy-btn">Copiar</button>
+    </div>
+    <p class="hint">Opciones: <code>data-sello-theme="dark"</code> para fondos oscuros y <code>data-sello-size="full"</code> para la tarjeta con foto grande, técnica y contador de verificaciones.</p>
+
+    <h2>Tema oscuro</h2>
+    <div class="demo-dark">
+      <div data-sello-token="0.0.11655320" data-sello-serial="12" data-sello-theme="dark" data-sello-size="full"></div>
+    </div>
+    <p class="hint">Mismo widget con <code>data-sello-theme="dark"</code> y <code>data-sello-size="full"</code>.</p>
+
+    <h2>¿Algo más liviano? El badge estático</h2>
+    <p>Para listados o lugares donde no podés cargar JavaScript, un SVG dinámico muestra el estado del certificado. Se actualiza solo y se cachea 60 segundos.</p>
+    <div class="badge-demo">
+      <img src="/api/artworks/10/badge.svg" alt="Badge Sello: obra verificada" width="170" height="32">
+    </div>
+    <div class="snippet-wrap">
+      <pre class="snippet" id="snippet-badge">&lt;img src="https://sello-hedera.vercel.app/api/artworks/10/badge.svg"
+     alt="Certificado Sello"&gt;</pre>
+      <button class="copy-btn" type="button" id="copy-badge-btn">Copiar</button>
+    </div>
+    <p class="hint">Agregá <code>?theme=dark</code> al badge para fondos oscuros.</p>
+
+    <h2>Cómo funciona</h2>
+    <ol class="steps">
+      <li>
+        <strong>Cada vista verifica</strong>
+        <p>El widget consulta la API pública de Sello, que lee propietario, historia y regalías del Mirror Node de Hedera. Nada se inventa ni se guarda en papel.</p>
+      </li>
+      <li>
+        <strong>El rojo protege al comprador</strong>
+        <p>Si el token no pertenece a la colección oficial registrada en el contrato inteligente, la tarjeta lo muestra en rojo, aunque la obra parezca igual.</p>
+      </li>
+      <li>
+        <strong>Un clic al certificado completo</strong>
+        <p>“Ver certificado” abre la página pública con la procedencia completa, pruebas en HashScan y el certificado PDF imprimible.</p>
+      </li>
+    </ol>
+
+    <div class="btn-row">
+      <a class="btn btn-block" href="/galerias">Planes para galerías</a>
+      <a class="btn btn-block btn-secondary" href="/galeria">Ver la galería certificada</a>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <p>Hecho en Mendoza · Hedera Testnet</p>
+    <p class="foot-links">
+      <a href="https://github.com/Auca17/sello-hedera" target="_blank" rel="noopener">GitHub</a>
+      <a href="/pitch">Modo presentación</a>
+      <a href="https://hashscan.io/testnet/token/0.0.11655320" target="_blank" rel="noopener">HashScan colección</a>
+    </p>
+  </footer>
+
+  <script>
+    function copySnippet(btnId, preId) {
+      var btn = document.getElementById(btnId);
+      var pre = document.getElementById(preId);
+      btn.addEventListener("click", function () {
+        var done = function () {
+          btn.textContent = "Copiado";
+          setTimeout(function () { btn.textContent = "Copiar"; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(pre.textContent).then(done, done);
+        } else {
+          var r = document.createRange();
+          r.selectNodeContents(pre);
+          var s = getSelection();
+          s.removeAllRanges();
+          s.addRange(r);
+          try { document.execCommand("copy"); } catch (e) {}
+          s.removeAllRanges();
+          done();
+        }
+      });
+    }
+    copySnippet("copy-btn", "snippet");
+    copySnippet("copy-badge-btn", "snippet-badge");
+  </script>
+</body>
+</html>
