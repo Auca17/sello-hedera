@@ -1,0 +1,74 @@
+# Sello — living certificates for physical art on Hedera
+
+**Track Hedera · VÉRTICE Hackathon (Mendoza)**
+
+Sello turns each physical artwork into a Hedera NFT certificate. Anyone can verify authenticity by
+scanning the QR label on the back of the piece, and **every resale automatically pays the artist a
+royalty**, enforced by Hedera Token Service instead of trust.
+
+## Problem
+- Artists and artisans in Mendoza sell physical work at fairs, galleries and online. Buyers can't
+  easily verify that a piece is original, and fakes circulate.
+- When a piece is resold, the artist earns nothing. Argentina's *droit de suite* exists on paper, but
+  small artists almost never collect it.
+- Paper certificates are easy to forge and easy to lose, and there is no public ownership history.
+
+## How it works
+1. **Certify:** the artist registers a piece, and Sello mints an HTS NFT in the artist's collection.
+2. **Label:** Sello generates a QR label (PNG and printable PDF) that points to the public verification page.
+3. **Verify:** the page reads the current owner, the full history and the royalties paid from the **Mirror Node** and **HCS**.
+4. **Primary sale:** the NFT and the HBAR move in **one atomic transfer**: 97% to the artist and a 3% platform fee.
+5. **Resale:** the NFT and the HBAR move in one transfer, and the **native HTS royalty fee** takes 10% for the artist and 1% for Sello automatically.
+6. Every event (MINT / SALE / RESALE) is appended to an **HCS topic** as an immutable provenance log.
+
+## Hedera usage
+| Service | Usage |
+|---|---|
+| Hedera SDK (`@hiero-ledger/sdk`) | All transactions from the Node backend |
+| Testnet | Everything runs on testnet; the server refuses to start on any other network |
+| **HTS NFTs** | One NFT collection per artist (the artist is the treasury) and one NFT per artwork. The collection has native `CustomRoyaltyFee`s (10% artist + 1% platform, with a 5 ℏ fallback). Sales are atomic NFT+HBAR transfers |
+| **HCS** | Provenance topic with a JSON event per mint, sale and resale. It also serves as the artwork index, so the server stores no state |
+| **Mirror Node** | The verification page reads the owner, the topic events and `assessed_custom_fees` (royalties actually paid) |
+
+## Business model
+- Per-certificate fee for the artist or gallery (about USD 2–5, printed QR label included).
+- **3% platform fee on primary sales** (implemented: same atomic transaction).
+- **1% platform royalty on every resale** (implemented: native HTS custom fee). The artist gets 10%.
+- B2B monthly plan for galleries and fairs (bulk certification, branded labels). This is the next step.
+- Costs: Hedera fees are fractions of a cent per transaction, plus a few USD a month for hosting.
+
+## Run it
+```bash
+npm install
+cp .env.example .env      # set OPERATOR_ID / OPERATOR_KEY from https://portal.hedera.com (testnet)
+npm run setup             # creates demo accounts, HCS topic and the royalty NFT collection (idempotent)
+npm run e2e               # mint -> sale 100 ℏ -> resale 200 ℏ, asserts royalties via Mirror Node
+npm start                 # http://localhost:3000
+```
+Pages: `/` (home) · `/artista` (certify and list pieces) · `/obra/:tokenId/:serial` (QR verification) ·
+`/obra/:tokenId/:serial/vender` (demo sale panel). The API is documented in [`docs/API.md`](docs/API.md).
+
+## What `npm run e2e` proves
+- Buyer B owns the NFT after the resale.
+- The artist received exactly 97 ℏ from the primary sale and the platform received 3 ℏ.
+- On the resale, HTS automatically charged **20 ℏ royalty to the artist** (10% of 200) and 2 ℏ to the platform.
+- The HCS topic holds MINT → SALE → RESALE in consensus order.
+- The script prints the HashScan link of every transaction.
+
+## Honest limitations (MVP)
+- **Custodial demo accounts:** private keys live only in the server `.env` and are never sent to the browser.
+  Real wallets (HashPack / WalletConnect) are the next step.
+- Metadata (HIP-412) is served by our API (`/m/:id`). Pinning it to IPFS is a next step.
+- Testnet only.
+
+## Architecture
+```
+public/            static frontend (vanilla HTML/CSS/JS, Spanish UI)
+server/config.js   env, keys, network guard
+server/hedera.js   writes: mint, atomic sales, HCS events (SDK)
+server/mirror.js   reads: Mirror Node REST
+server/service.js  use cases (certify, sell, verify, list)
+server/labels.js   QR PNG + printable PDF label
+scripts/setup.js   testnet bootstrap
+scripts/e2e.js     end-to-end proof
+```
