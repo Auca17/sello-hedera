@@ -293,5 +293,6 @@ Disqualification rule: new repo, new name, never show the previous project in th
 - Done (round 3): premium design pass (Malbec accent, certificate-style verification page); gallery curated via HCS `HIDE` events (test pieces still verify by QR); demo collection seeded with `PUBLIC_BASE_URL=https://sello-hedera.vercel.app npm run seed` (serials 10–14). e2e pieces are flagged `test` and never reach the gallery.
 - Done (round 4): `SelloRegistry` smart contract 0.0.11655628 (`npm run registry`, set `REGISTRY_ID` in .env and Vercel), official-origin badge on the certificate, HCS `VERIFY` counter ("Verificada N veces").
 - Done (round 5): counterfeit detection (unregistered collections show "✗ Certificado NO oficial"; demo fake 0.0.11655686), B2B page `/galerias` with pricing.
+- Done (round 6): landing with royalty simulator, live HCS activity feed, camera QR scanner, earnings chart, motion pass (ux-motion skill), A4 certificate PDF, per-artwork link previews.
 - HBAR: faucet refill used for today (operator ~910 ℏ). Avoid e2e runs; keep HBAR for the live demo.
 - Before the pitch: press Refill at portal.hedera.com (operator), then `npm run fund`.
