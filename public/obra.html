@@ -17,7 +17,7 @@
   <header class="site-header">
     <div class="wrap wrap-inner">
       <a class="brand" href="/">Sello<span>.</span></a>
-      <span class="tag-nav"><a href="/">Inicio</a> · <a href="/galeria">Galería</a></span>
+      <span class="tag-nav"><a href="/">Inicio</a> · <a href="/galeria">Galería</a> · <a href="/galerias">Para galerías</a></span>
     </div>
   </header>
 
@@ -122,7 +122,29 @@
       }
     }
 
+    function renderCounterfeit(d) {
+      const name = d.tokenName ? `«${Sello.esc(d.tokenName)}»` : "una colección ajena";
+      const registryLink = d.registry && d.registry.hashscanUrl
+        ? `<a class="btn" href="${Sello.esc(d.registry.hashscanUrl)}" target="_blank" rel="noopener">Ver el registro oficial en HashScan</a>`
+        : "";
+      const tokenLink = d.hashscan && d.hashscan.token
+        ? `<a class="btn btn-secondary" href="${Sello.esc(d.hashscan.token)}" target="_blank" rel="noopener">Ver el token en HashScan</a>`
+        : "";
+      main.innerHTML = `
+        <div class="badge badge-fail rise"><span class="mark">✗</span> Certificado NO oficial</div>
+        <div class="card rise rise-2" style="border-color:var(--error)">
+          <p style="margin-top:0">Esta obra usa el nombre ${name}, pero su colección no está registrada en el contrato oficial de Sello en Hedera. Puede ser una falsificación: no la compres sin verificar con la artista.</p>
+          <div class="btn-row">${registryLink}${tokenLink}</div>
+          <div class="btn-row"><a class="btn btn-secondary" href="/">Verificar otra obra</a></div>
+        </div>`;
+      document.title = "Sello · Certificado NO oficial";
+    }
+
     function render(d) {
+      if (d.counterfeit === true || (d.registry && d.registry.official === false)) {
+        renderCounterfeit(d);
+        return;
+      }
       const a = d.artwork || {};
       const img = a.imageUrl
         ? `<img class="art-img" src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra certificada")}" onerror="this.remove()">`

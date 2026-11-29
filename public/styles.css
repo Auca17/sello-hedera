@@ -57,7 +57,7 @@ body {
   letter-spacing: -0.02em;
 }
 .brand span { color: var(--accent); }
-.tag-nav { font-size: 15px; color: var(--muted); }
+.tag-nav { font-size: 14px; color: var(--muted); text-align: right; }
 .tag-nav a { color: var(--ink); }
 .tag-nav a:hover { color: var(--accent); }
 
@@ -426,6 +426,82 @@ input:focus, select:focus {
 }
 .verify-count svg { flex-shrink: 0; }
 
+/* ---------- B2B pricing & winners ---------- */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 24px 0 12px;
+}
+.price-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  padding: 26px 24px;
+}
+.price-card.featured { border-color: var(--accent); }
+.price-card .plan {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.price-card .price {
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+}
+.price-card .price small {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.price-card ul {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  font-size: 16px;
+}
+.price-card li {
+  padding: 8px 0 8px 24px;
+  border-bottom: 1px dashed var(--line);
+  position: relative;
+}
+.price-card li:last-child { border-bottom: none; }
+.price-card li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+.win-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+.win-table td, .win-table th {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.win-table th {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+.win-table td:first-child {
+  font-family: var(--serif);
+  font-weight: 600;
+  padding-right: 20px;
+  white-space: nowrap;
+}
+
 /* ---------- Receipt-style split ---------- */
 .receipt {
   border: 1px solid var(--line);
@@ -647,6 +723,7 @@ footer {
 }
 
 @media (min-width: 900px) {
+  .pricing-grid { grid-template-columns: repeat(3, 1fr); }
   .hedera-band { grid-template-columns: repeat(4, 1fr); }
   .hedera-item { border-right: 1px solid var(--line); padding-right: 18px; }
   .hedera-item:last-child { border-right: none; }
