@@ -35,7 +35,7 @@ const tokenId = process.env.TOKEN_ID;
 console.log('1) Minting certificate...');
 const minted = await createArtwork({
   title: 'Viñedo al atardecer', technique: 'Óleo sobre tela', year: 2025, size: '60x80 cm',
-  imageUrl: 'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=800',
+  imageUrl: 'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=800', test: true,
 });
 console.log(`   serial ${minted.serial}  ${minted.hashscanUrl}`);
 

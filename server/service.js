@@ -57,6 +57,7 @@ export async function createArtwork(body) {
     size: cleanStr(body.size, 30),
     imageUrl: cleanStr(body.imageUrl, 400),
     artist: ARTIST_NAME,
+    ...(body.test === true ? { test: true } : {}),
   };
   if (!artwork.title) throw new HttpError(400, 'El título es obligatorio.');
   if (!Number.isInteger(artwork.year) || artwork.year < 1000 || artwork.year > 2100) {
@@ -78,6 +79,15 @@ export async function createArtwork(body) {
 }
 
 /** Artworks indexed by serial, rebuilt from the HCS MINT events (+ fresh local mints). */
+/**
+ * Gallery curation: test pieces are hidden by a HIDE event on the HCS topic (or flagged test at mint).
+ * Hidden pieces still verify normally by QR; they are only left out of the gallery, listing and stats.
+ */
+function curated(events) {
+  const hidden = new Set(events.filter((e) => e.type === 'HIDE' || (e.type === 'MINT' && e.artwork?.test)).map((e) => e.serial));
+  return events.filter((e) => e.type !== 'HIDE' && !hidden.has(e.serial));
+}
+
 async function artworkIndex(events) {
   const tid = process.env.TOKEN_ID;
   const map = new Map();
@@ -129,8 +139,9 @@ async function royaltiesFor(events, serialFilter) {
 
 export async function listArtworks() {
   const tid = process.env.TOKEN_ID;
-  const events = (await topicEvents(process.env.TOPIC_ID)).filter((e) => e.tokenId === tid);
+  const events = curated((await topicEvents(process.env.TOPIC_ID)).filter((e) => e.tokenId === tid));
   const idx = await artworkIndex(events);
+  for (const [serial, a] of idx) if (a.test) idx.delete(serial);
   const nfts = await listNfts(tid).catch(() => []);
   const owners = new Map(nfts.map((n) => [n.serial_number, n.account_id]));
   const artistId = demoAccounts().artist.id.toString();
@@ -147,7 +158,7 @@ export async function listArtworks() {
 export async function verify(tokenIdStr, serialStr) {
   const serial = Number.parseInt(serialStr, 10);
   if (tokenIdStr !== process.env.TOKEN_ID || !Number.isInteger(serial) || serial < 1) return null;
-  const events = (await topicEvents(process.env.TOPIC_ID)).filter((e) => e.tokenId === tokenIdStr && e.serial === serial);
+  const events = (await topicEvents(process.env.TOPIC_ID)).filter((e) => e.tokenId === tokenIdStr && e.serial === serial && e.type !== 'HIDE');
   const idx = await artworkIndex(events);
   const artwork = idx.get(serial);
   const nft = await getNft(tokenIdStr, serial).catch(() => null);
@@ -239,7 +250,7 @@ export async function transferArtwork(serialStr, body) {
 export async function getStats() {
   const tid = process.env.TOKEN_ID;
   const all = await topicEvents(process.env.TOPIC_ID);
-  const events = all.filter((e) => e.tokenId === tid);
+  const events = curated(all.filter((e) => e.tokenId === tid));
   const count = (t) => events.filter((e) => e.type === t).length;
   const platformId = operator().id.toString();
   const feeTxs = await Promise.all(events.filter((e) => ROYALTY_EVENTS.has(e.type))
