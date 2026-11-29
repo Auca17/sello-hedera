@@ -176,7 +176,7 @@ const pendingVerifies = new Map();
 
 export async function verify(tokenIdStr, serialStr, { viewer } = {}) {
   const serial = Number.parseInt(serialStr, 10);
-  if (!/^0.0.d+$/.test(tokenIdStr) || !Number.isInteger(serial) || serial < 1) return null;
+  if (!/^0\.0\.\d+$/.test(tokenIdStr) || !Number.isInteger(serial) || serial < 1) return null;
   if (tokenIdStr !== process.env.TOKEN_ID) return verifyForeign(tokenIdStr, serial);
   const registryPromise = checkOfficial(tokenIdStr);
   const serialEvents = (await topicEvents(process.env.TOPIC_ID)).filter((e) => e.tokenId === tokenIdStr && e.serial === serial);
