@@ -24,6 +24,14 @@
       "destination": "/galeria.html"
     },
     {
+      "source": "/artistas/lucia-ferrer",
+      "destination": "/perfil.html"
+    },
+    {
+      "source": "/embed",
+      "destination": "/embed.html"
+    },
+    {
       "source": "/pitch",
       "destination": "/pitch.html"
     },

@@ -8,6 +8,7 @@ import {
   getConfig, createArtwork, listArtworks, verify, sellArtwork, transferArtwork, getStats, getActivity, getEarnings, artworkPreview, getMetadata, HttpError,
 } from './service.js';
 import { labelPng, labelPdf, verifyUrlFor, certificatePdf } from './labels.js';
+import { badgeSvg } from './badge.js';
 
 assertTestnet();
 
@@ -80,12 +81,22 @@ app.get('/api/artworks/:serial/certificate.pdf', wrap(async (req, res) => {
 app.get('/api/artworks/:serial/label.png', label('png'));
 app.get('/api/artworks/:serial/label.pdf', label('pdf'));
 
+app.get('/api/artworks/:serial/badge.svg', wrap(async (req, res) => {
+  const tokenId = req.query.token || process.env.TOKEN_ID;
+  const art = await artworkPreview(String(tokenId), req.params.serial).catch(() => null);
+  const title = art?.title ? (art.title.length > 24 ? `${art.title.slice(0, 23)}…` : art.title) : '';
+  res.type('image/svg+xml').set('Cache-Control', 'public, max-age=60');
+  res.send(badgeSvg({ ok: Boolean(art), title, theme: req.query.theme === 'dark' ? 'dark' : 'light' }));
+}));
+
 app.use(express.static(publicDir));
 const page = (file) => (_req, res) => res.sendFile(path.join(publicDir, file));
 app.get('/artista', page('artista.html'));
 app.get('/galeria', page('galeria.html'));
 app.get('/galerias', page('galerias.html'));
 app.get('/pitch', page('pitch.html'));
+app.get('/embed', page('embed.html'));
+app.get('/artistas/lucia-ferrer', page('perfil.html'));
 app.get('/obra/:tokenId/:serial/vender', page('vender.html'));
 
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
