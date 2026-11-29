@@ -83,3 +83,6 @@ Latest Sello events on the HCS topic (newest first), curated (no test/hidden pie
 ### GET /api/earnings
 Artist income over time (primary sales 97 % + HTS royalties/fallback fees), oldest first, cumulative:
 `{ "artist": "Lucía Ferrer", "totalHbar": 123.5, "royaltiesHbar": 15, "primaryHbar": 108.5, "points": [ { "ts": "2026-11-28T22:10:00.000Z", "kind": "primary"|"royalty", "amountHbar": 38.8, "cumulativeHbar": 38.8, "title": "Zonda", "serial": 10 } ] }`
+
+### GET /api/artworks/:serial/certificate.pdf
+A4 printable certificate of authenticity (photo, data, owner, official registry, HCS provenance, royalties, QR, Hedera proofs).

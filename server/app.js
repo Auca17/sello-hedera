@@ -6,7 +6,7 @@ import { assertTestnet } from './config.js';
 import {
   getConfig, createArtwork, listArtworks, verify, sellArtwork, transferArtwork, getStats, getActivity, getEarnings, getMetadata, HttpError,
 } from './service.js';
-import { labelPng, labelPdf, verifyUrlFor } from './labels.js';
+import { labelPng, labelPdf, verifyUrlFor, certificatePdf } from './labels.js';
 
 assertTestnet();
 
@@ -69,6 +69,13 @@ const label = (ext) => wrap(async (req, res) => {
   res.type('pdf').set('Content-Disposition', `inline; filename="sello-${serial}.pdf"`);
   res.send(await labelPdf({ url, title: data.artwork?.title, artist: data.artwork?.artist, tokenId, serial }));
 });
+app.get('/api/artworks/:serial/certificate.pdf', wrap(async (req, res) => {
+  const tokenId = process.env.TOKEN_ID;
+  const data = await verify(tokenId, req.params.serial);
+  if (!data) throw new HttpError(404, 'No encontramos ese certificado.');
+  res.type('pdf').set('Content-Disposition', `inline; filename="certificado-sello-${data.serial}.pdf"`);
+  res.send(await certificatePdf(data, verifyUrlFor(tokenId, data.serial)));
+}));
 app.get('/api/artworks/:serial/label.png', label('png'));
 app.get('/api/artworks/:serial/label.pdf', label('pdf'));
 
