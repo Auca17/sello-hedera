@@ -86,3 +86,7 @@ Artist income over time (primary sales 97 % + HTS royalties/fallback fees), olde
 
 ### GET /api/artworks/:serial/certificate.pdf
 A4 printable certificate of authenticity (photo, data, owner, official registry, HCS provenance, royalties, QR, Hedera proofs).
+
+## Round 8
+### GET /api/artworks/:serial/badge.svg
+Dynamic SVG badge for embedding (like shields.io): "✓ Original · Sello" (Malbec) for official certificates, "✗ No verificado" (red) when not found. Cached 60 s. Query `?theme=dark` for dark backgrounds.
