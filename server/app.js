@@ -118,4 +118,10 @@ app.get('/obra/:tokenId/:serial', async (req, res) => {
   res.type('html').send(html);
 });
 
+// Unknown routes: JSON for the API, the designed 404 page for everything else.
+app.use('/api', (_req, res) => res.status(404).json({ error: 'No existe ese recurso.' }));
+app.use((_req, res) => res.status(404).sendFile(path.join(publicDir, '404.html'), (err) => {
+  if (err) res.status(404).type('text').send('Esta página no existe.');
+}));
+
 export default app;
