@@ -396,3 +396,11 @@ export async function getEarnings() {
   }
   return { artist: ARTIST_NAME, totalHbar: cumulative, royaltiesHbar: royalties, primaryHbar: primary, points };
 }
+
+/** Lightweight artwork lookup for link previews (no Hedera writes, no VERIFY logging). */
+export async function artworkPreview(tokenIdStr, serialStr) {
+  const serial = Number.parseInt(serialStr, 10);
+  if (tokenIdStr !== process.env.TOKEN_ID || !Number.isInteger(serial)) return null;
+  const events = (await topicEvents(process.env.TOPIC_ID)).filter((e) => e.tokenId === tokenIdStr && e.serial === serial);
+  return (await artworkIndex(events)).get(serial) || null;
+}

@@ -33,7 +33,7 @@
     },
     {
       "source": "/obra/:tokenId/:serial",
-      "destination": "/obra.html"
+      "destination": "/api/index.js"
     }
   ]
 }

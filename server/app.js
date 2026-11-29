@@ -1,10 +1,11 @@
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import { assertTestnet } from './config.js';
 import {
-  getConfig, createArtwork, listArtworks, verify, sellArtwork, transferArtwork, getStats, getActivity, getEarnings, getMetadata, HttpError,
+  getConfig, createArtwork, listArtworks, verify, sellArtwork, transferArtwork, getStats, getActivity, getEarnings, artworkPreview, getMetadata, HttpError,
 } from './service.js';
 import { labelPng, labelPdf, verifyUrlFor, certificatePdf } from './labels.js';
 
@@ -85,6 +86,35 @@ app.get('/artista', page('artista.html'));
 app.get('/galeria', page('galeria.html'));
 app.get('/galerias', page('galerias.html'));
 app.get('/obra/:tokenId/:serial/vender', page('vender.html'));
-app.get('/obra/:tokenId/:serial', page('obra.html'));
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Certificate page with per-artwork link-preview tags (WhatsApp, X, LinkedIn). Falls back to the static page.
+app.get('/obra/:tokenId/:serial', async (req, res) => {
+  let html = await fs.readFile(path.join(publicDir, 'obra.html'), 'utf8');
+  try {
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 2000));
+    const art = await Promise.race([artworkPreview(req.params.tokenId, req.params.serial), timeout]);
+    if (art) {
+      const title = escapeHtml(`${art.title} · ${art.artist} — Obra original certificada`);
+      const desc = escapeHtml(`${art.technique}, ${art.year}. Certificado vivo en Hedera: autenticidad, historial de dueños y regalías para la artista.`);
+      const base = (process.env.PUBLIC_BASE_URL || '').replace(/\/$/, '');
+      const tags = [
+        `<meta property="og:type" content="article">`,
+        `<meta property="og:url" content="${escapeHtml(`${base}${req.path}`)}">`,
+        art.imageUrl ? `<meta property="og:image" content="${escapeHtml(art.imageUrl)}">` : '',
+        `<meta name="twitter:card" content="summary_large_image">`,
+      ].join('\n  ');
+      html = html
+        .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+        .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`)
+        .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${desc}">`)
+        .replace('</head>', `  ${tags}\n</head>`);
+    }
+  } catch {
+    // Serve the plain page on any preview error.
+  }
+  res.type('html').send(html);
+});
 
 export default app;
