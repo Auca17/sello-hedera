@@ -546,6 +546,77 @@ a.trust:hover strong { color: var(--accent); }
   font-size: clamp(14px, 1.7vw, 18px);
 }
 
+/* ---------- Round 10b: validation placeholder, stack, roadmap ---------- */
+.placeholder-box {
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 5vh 4vw;
+  color: var(--muted);
+  font-style: italic;
+  font-size: clamp(17px, 2vw, 24px);
+  text-align: center;
+}
+
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6vh 2vw;
+}
+.stack {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  padding: 2.2vh 1.6vw;
+}
+.stack strong { display: block; font-size: clamp(16px, 1.9vw, 21px); font-weight: 700; }
+.stack span { color: var(--muted); font-size: clamp(13px, 1.5vw, 15px); }
+
+.roadmap {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0 2.5vw;
+}
+.roadmap::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 2%;
+  right: 2%;
+  height: 2px;
+  background: var(--line);
+}
+.road { position: relative; }
+.road::before {
+  content: "";
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-bottom: 2.5vh;
+}
+.road-when {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1vh;
+}
+.road strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: clamp(18px, 2.1vw, 24px);
+  font-weight: 600;
+  margin-bottom: 0.8vh;
+}
+.road p { margin: 0; color: var(--muted); font-size: clamp(14px, 1.6vw, 17px); }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .hedera-list li { grid-template-columns: 1fr; gap: 4px; }
@@ -559,6 +630,11 @@ a.trust:hover strong { color: var(--accent); }
   .vs-card { padding: 3vh 5vw; }
   .vs-mark { font-size: 52px; }
   .who-grid, .scale-grid, .trust-grid { grid-template-columns: 1fr; gap: 2.5vh; }
+  .stack-grid { grid-template-columns: repeat(2, 1fr); }
+  .roadmap { grid-template-columns: 1fr; gap: 2.5vh; }
+  .roadmap::before { display: none; }
+  .road::before { display: inline-block; margin: 0 12px 0 0; width: 10px; height: 10px; }
+  .road-when { display: inline-block; margin-bottom: 0.5vh; }
   .team-grid { grid-template-columns: 1fr; gap: 2vh; }
   .team { padding: 3vh 5vw; }
   .avatar { width: 64px; height: 64px; font-size: 24px; margin-bottom: 1.2vh; }
@@ -577,4 +653,39 @@ a.trust:hover strong { color: var(--accent); }
   }
   .slide, .slide.past { transform: none; }
   .slide .slide-inner > * { transform: none; }
+}
+
+/* ---------- PDF export: /pitch?print=1 then Ctrl+P ----------
+   Every slide becomes one landscape 1280x720 page, fully visible. */
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { height: auto !important; overflow: visible !important; }
+  body {
+    background: var(--paper);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .progress, .hud { display: none !important; }
+  .deck { position: static; }
+  .slide {
+    position: relative;
+    inset: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1280px;
+    height: 720px;
+    padding: 56px 84px;
+    opacity: 1 !important;
+    transform: none !important;
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+  }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .slide .slide-inner > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }

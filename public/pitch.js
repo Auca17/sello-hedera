@@ -7,7 +7,8 @@
   var fill = document.getElementById("progress-fill");
   var counter = document.getElementById("counter");
   var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var STAT_SLIDE = 9; // "No nos creas: verificalo" is slide 10 (0-based index 9)
+  var STAT_SLIDE = 11; // "No nos creas: verificalo" is slide 12 (0-based index 11)
+  var PRINT_MODE = /[?&]print=1\b/.test(location.search);
   var current = -1;
 
   function clamp(i) { return Math.max(0, Math.min(total - 1, i)); }
@@ -56,6 +57,9 @@
       case "f":
       case "F":
         toggleFullscreen(); break;
+      case "p":
+      case "P":
+        e.preventDefault(); window.print(); break;
     }
   });
 
@@ -97,6 +101,7 @@
   var earnings = null;
   var statsLoaded = false;
   var statsLoading = false;
+  var statsPromise = null;
 
   function fetchJson(url) {
     return fetch(url, { headers: { Accept: "application/json" } }).then(function (r) {
@@ -106,15 +111,16 @@
   }
 
   function loadStats() {
-    if (statsLoading) return;
+    if (statsLoading) return statsPromise;
     statsLoading = true;
-    Promise.all([
+    statsPromise = Promise.all([
       fetchJson("/api/stats").then(function (d) { stats = d; }, function () { stats = null; }),
       fetchJson("/api/earnings").then(function (d) { earnings = d; }, function () { earnings = null; })
     ]).then(function () {
       statsLoaded = true;
       if (current === STAT_SLIDE) showStats();
     });
+    return statsPromise;
   }
 
   function fmt(n, decimals) {
@@ -131,7 +137,7 @@
       return;
     }
     var decimals = Number.isInteger(value) ? 0 : 1;
-    if (REDUCED) {
+    if (REDUCED || PRINT_MODE) {
       el.textContent = fmt(value, decimals) + suffix;
       return;
     }
@@ -162,6 +168,14 @@
     setStat("ingresos", ingresos, " ℏ");
   }
 
-  loadStats(); // prefetch (GET only) so the numbers are ready on slide 10
+  loadStats(); // prefetch (GET only) so the numbers are ready on the stats slide
   go(slideFromHash());
+
+  /* ---------- PDF export: ?print=1 waits for live numbers, then prints ---------- */
+  if (PRINT_MODE) {
+    (statsPromise || Promise.resolve()).then(function () {
+      showStats(); // ensure real numbers (or — on failure) are rendered
+      window.print();
+    });
+  }
 })();
