@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sello · Vender obra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap wrap-inner">
+      <a class="brand" href="/">Sello<span>.</span></a>
+      <a class="tag-nav" href="/">← Inicio</a>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <div class="loading">Cargando datos de la obra…</div>
+  </main>
+
+  <footer class="wrap">
+    <p>Sello · regalías automáticas para artistas, certificadas en Hedera.</p>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script>
+    const main = document.getElementById("main");
+    const params = Sello.parseObraPath();
+    let artwork = null;
+    let accounts = [];
+    let owner = null;
+
+    function isPrimary() {
+      return owner && owner.key === "artist";
+    }
+
+    function computeSplit(price) {
+      // Estimate shown before confirming; the API returns the authoritative split.
+      if (isPrimary()) {
+        const platform = Math.round(price * 0.03);
+        return [
+          ["El artista recibe", price - platform],
+          ["Sello (comisión)", platform],
+        ];
+      }
+      const artist = Math.round(price * 0.10);
+      const platform = Math.max(1, Math.round(price * 0.01));
+      return [
+        ["Vendedor recibe", price - artist - platform],
+        ["Regalía al artista (automática)", artist],
+        ["Sello (comisión)", platform],
+      ];
+    }
+
+    function renderSplit() {
+      const price = Number(document.getElementById("f-price").value);
+      const el = document.getElementById("split");
+      if (!price || price < 1) {
+        el.innerHTML = "";
+        return;
+      }
+      const rows = computeSplit(price).map(([who, amt]) =>
+        `<tr><td>${who}</td><td>${Sello.hbar(amt)} ℏ</td></tr>`).join("");
+      const note = isPrimary()
+        ? "Venta primaria: el artista recibe el 97 %, Sello el 3 %."
+        : "Reventa: el vendedor recibe el 89 %, el artista recibe 10 % de regalía automáticamente y Sello el 1 %.";
+      el.innerHTML = `<table class="split-table">${rows}</table><p class="split-note">${note}</p>`;
+    }
+
+    function renderForm() {
+      const buyers = accounts.filter((a) => a.key !== "artist" && (!owner || a.key !== owner.key));
+      const options = buyers.map((a) =>
+        `<option value="${Sello.esc(a.key)}">${Sello.esc(a.alias)} (${Sello.esc(a.accountId)})</option>`).join("");
+      main.innerHTML = `
+        <h1>Vender obra</h1>
+        <p class="lede">${Sello.esc(artwork.title || "Obra")}</p>
+        <dl class="data-list">
+          <dt>Vende (dueño actual)</dt>
+          <dd>${Sello.esc(owner ? owner.alias : "—")} <span class="hint" style="display:inline">(${Sello.esc(owner ? owner.accountId : "")})</span></dd>
+        </dl>
+        <form id="sell-form" novalidate>
+          <label for="f-buyer">Comprador</label>
+          <select id="f-buyer" required>${options}</select>
+          <label for="f-price">Precio (HBAR)</label>
+          <input id="f-price" type="number" min="1" max="10000" step="1" required placeholder="100">
+          <div id="split"></div>
+          <div id="sell-status"></div>
+          <div class="btn-row">
+            <button class="btn btn-block" type="submit">Confirmar venta</button>
+          </div>
+        </form>`;
+      document.getElementById("f-price").addEventListener("input", renderSplit);
+      document.getElementById("f-buyer").addEventListener("change", renderSplit);
+      document.getElementById("sell-form").addEventListener("submit", onSell);
+    }
+
+    function renderResult(res) {
+      const type = res.type === "RESALE" ? "Reventa" : "Venta";
+      const splitRows = [];
+      if (res.split) {
+        if (res.type === "RESALE") {
+          splitRows.push(["Vendedor", res.split.sellerHbar]);
+          splitRows.push(["Regalía al artista", res.split.artistRoyaltyHbar]);
+        } else {
+          splitRows.push(["Artista", res.split.sellerHbar]);
+        }
+        if (res.split.platformHbar != null) {
+          splitRows.push(["Sello", res.split.platformHbar]);
+        }
+      }
+      main.innerHTML = `
+        <div class="badge badge-ok"><span class="mark">✓</span> ${type} confirmada</div>
+        <p><strong>${Sello.esc(res.from ? res.from.alias : "")}</strong> → <strong>${Sello.esc(res.to ? res.to.alias : "")}</strong> por ${Sello.hbar(res.priceHbar)} ℏ</p>
+        <table class="split-table">
+          ${splitRows.map(([who, amt]) => `<tr><td>${who}</td><td>${Sello.hbar(amt)} ℏ</td></tr>`).join("")}
+        </table>
+        <div class="btn-row">
+          <a class="btn" href="/obra/${params.tokenId}/${params.serial}?poll=1">Ver certificado actualizado</a>
+          <a class="btn btn-secondary" href="${Sello.esc(res.hashscanUrl)}" target="_blank" rel="noopener">Ver en HashScan</a>
+        </div>`;
+    }
+
+    async function onSell(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById("sell-status");
+      const btn = e.target.querySelector("button");
+      btn.disabled = true;
+      statusEl.innerHTML = `<div class="loading">Registrando la venta en Hedera…</div>`;
+      try {
+        const body = {
+          to: document.getElementById("f-buyer").value,
+          priceHbar: Number(document.getElementById("f-price").value),
+        };
+        const { ok, data } = await Sello.apiPost(`/api/artworks/${params.serial}/sell`, body);
+        if (!ok) {
+          statusEl.innerHTML = Sello.errorBox((data && data.error) || Sello.GENERIC_ERROR);
+          btn.disabled = false;
+          return;
+        }
+        renderResult(data);
+      } catch (_) {
+        statusEl.innerHTML = Sello.errorBox(Sello.GENERIC_ERROR);
+        btn.disabled = false;
+      }
+    }
+
+    async function init() {
+      if (!params) {
+        main.innerHTML = Sello.errorBox("Link inválido. Volvé al inicio y probá de nuevo.");
+        return;
+      }
+      try {
+        const [verifyRes, configRes] = await Promise.all([
+          Sello.apiGet(`/api/verify/${params.tokenId}/${params.serial}`),
+          Sello.apiGet("/api/config"),
+        ]);
+        if (!verifyRes.ok || !verifyRes.data || verifyRes.data.found === false) {
+          main.innerHTML = `
+            <div class="badge badge-fail"><span class="mark">✗</span> No encontramos este certificado</div>
+            <div class="btn-row"><a class="btn btn-secondary" href="/">Volver al inicio</a></div>`;
+          return;
+        }
+        if (!configRes.ok) throw new Error();
+        artwork = verifyRes.data.artwork || {};
+        owner = verifyRes.data.owner || null;
+        accounts = (configRes.data && configRes.data.accounts) || [];
+        renderForm();
+      } catch (_) {
+        main.innerHTML = Sello.errorBox(Sello.GENERIC_ERROR);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

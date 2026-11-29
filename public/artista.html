@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sello · Certificar una obra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap wrap-inner">
+      <a class="brand" href="/">Sello<span>.</span></a>
+      <a class="tag-nav" href="/">← Inicio</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Certificá tu obra</h1>
+    <p class="lede">Registrá la obra en Hedera y queda sellada para siempre.</p>
+
+    <form id="mint-form" novalidate>
+      <label for="f-title">Título</label>
+      <input id="f-title" type="text" required placeholder="Atardecer en el puerto">
+
+      <label for="f-technique">Técnica</label>
+      <input id="f-technique" type="text" required placeholder="Óleo sobre tela">
+
+      <label for="f-year">Año</label>
+      <input id="f-year" type="number" min="1800" max="2100" required placeholder="2025">
+
+      <label for="f-size">Medidas</label>
+      <input id="f-size" type="text" required placeholder="60x80 cm">
+
+      <label for="f-image">URL de foto</label>
+      <input id="f-image" type="url" required placeholder="https://…/foto.jpg">
+
+      <div id="mint-status"></div>
+      <div class="btn-row">
+        <button class="btn btn-block" id="mint-btn" type="submit">Certificar obra</button>
+      </div>
+    </form>
+
+    <div id="mint-result"></div>
+
+    <h2>Mis obras</h2>
+    <div id="royalties"></div>
+    <div id="art-list" class="loading">Cargando obras…</div>
+  </main>
+
+  <footer class="wrap">
+    <p>Sello · regalías automáticas para artistas, certificadas en Hedera.</p>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script>
+    const form = document.getElementById("mint-form");
+    const statusEl = document.getElementById("mint-status");
+    const resultEl = document.getElementById("mint-result");
+    const listEl = document.getElementById("art-list");
+    const royaltiesEl = document.getElementById("royalties");
+
+    function renderList(artworks) {
+      if (!artworks.length) {
+        listEl.className = "empty";
+        listEl.textContent = "Todavía no certificaste ninguna obra.";
+        return;
+      }
+      listEl.className = "";
+      listEl.innerHTML = artworks.map((a) => {
+        const chipClass = { artist: "chip-artist", sold: "chip-sold", resold: "chip-resold" }[a.status] || "";
+        const label = Sello.STATUS_LABELS[a.status] || a.status;
+        const img = a.imageUrl
+          ? `<img src="${Sello.esc(a.imageUrl)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;thumb-none&quot;></div>'">`
+          : '<div class="thumb-none"></div>';
+        const obraPath = `/obra/${Sello.esc(a.tokenId)}/${Sello.esc(a.serial)}`;
+        return `
+          <div class="art-row">
+            ${img}
+            <div class="info">
+              <div class="title">${Sello.esc(a.title)}</div>
+              <span class="chip ${chipClass}">${label}</span>
+              <div class="links">
+                <a href="${obraPath}">Ver certificado</a>
+                <a href="${obraPath}/vender">Vender</a>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function loadArtworks() {
+      try {
+        const { ok, data } = await Sello.apiGet("/api/artworks");
+        if (!ok) throw new Error();
+        royaltiesEl.innerHTML = `
+          <div class="royalty-total">Regalías cobradas: ${Sello.hbar(data.royaltiesTotalHbar)} ℏ</div>`;
+        renderList(data.artworks || []);
+      } catch (_) {
+        listEl.className = "";
+        listEl.innerHTML = Sello.errorBox(Sello.GENERIC_ERROR);
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      resultEl.innerHTML = "";
+      const btn = document.getElementById("mint-btn");
+      btn.disabled = true;
+      statusEl.innerHTML = `<div class="loading">Certificando en Hedera…</div>`;
+      try {
+        const body = {
+          title: document.getElementById("f-title").value.trim(),
+          technique: document.getElementById("f-technique").value.trim(),
+          year: Number(document.getElementById("f-year").value),
+          size: document.getElementById("f-size").value.trim(),
+          imageUrl: document.getElementById("f-image").value.trim(),
+        };
+        const { ok, status, data } = await Sello.apiPost("/api/artworks", body);
+        statusEl.innerHTML = "";
+        if (!ok) {
+          const msg = (data && data.error) || Sello.GENERIC_ERROR;
+          statusEl.innerHTML = Sello.errorBox(msg);
+          return;
+        }
+        resultEl.innerHTML = `
+          <div class="card success-card">
+            <h3 style="margin-top:0">✓ Obra certificada</h3>
+            <p><strong>${Sello.esc(data.title || body.title)}</strong> ya está sellada en Hedera.</p>
+            <div class="btn-row">
+              <a class="btn" href="${Sello.esc(data.verifyUrl || `/obra/${data.tokenId}/${data.serial}`)}">Ver certificado</a>
+              <a class="btn btn-secondary" href="${Sello.esc(data.hashscanUrl)}" target="_blank" rel="noopener">Ver en HashScan</a>
+            </div>
+            <div class="links" style="display:flex;gap:16px;margin-top:16px;font-size:15px">
+              <a href="/api/artworks/${data.serial}/label.png" target="_blank" rel="noopener">Etiqueta QR (PNG)</a>
+              <a href="/api/artworks/${data.serial}/label.pdf" target="_blank" rel="noopener">Etiqueta QR (PDF)</a>
+            </div>
+          </div>`;
+        form.reset();
+        loadArtworks();
+      } catch (_) {
+        statusEl.innerHTML = Sello.errorBox(Sello.GENERIC_ERROR);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loadArtworks();
+  </script>
+</body>
+</html>

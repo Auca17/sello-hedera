@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sello · Certificados vivos para obras de arte</title>
+  <meta name="description" content="Sello certifica obras de arte en Hedera. Cada vez que tu obra cambia de manos, cobrás.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap wrap-inner">
+      <a class="brand" href="/">Sello<span>.</span></a>
+      <span class="tag-nav">Hedera testnet</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Certificados vivos<br>para obras de arte.</h1>
+    <p class="lede">Cada vez que tu obra cambia de manos, cobrás.</p>
+
+    <div class="btn-row">
+      <a class="btn" href="/artista">Soy artista</a>
+    </div>
+
+    <h2>Verificar una obra</h2>
+    <p>Pegá el link del certificado o ingresá el token y el número de serie.</p>
+    <form id="verify-form" novalidate>
+      <label for="obra-input">Link, token o número de serie</label>
+      <input id="obra-input" name="obra" type="text" autocomplete="off"
+             placeholder="https://…/obra/0.0.123/4  o  0.0.123/4" required>
+      <p class="hint">Ejemplo: 0.0.123/4</p>
+      <div id="verify-error"></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" type="submit">Verificar</button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="wrap">
+    <p>Sello · regalías automáticas para artistas, certificadas en Hedera.</p>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script>
+    const form = document.getElementById("verify-form");
+    const errorEl = document.getElementById("verify-error");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      errorEl.innerHTML = "";
+      const parsed = Sello.parseObraInput(document.getElementById("obra-input").value);
+      if (!parsed) {
+        errorEl.innerHTML = Sello.errorBox("No entendimos ese dato. Pegá el link del certificado o escribí algo como 0.0.123/4.");
+        return;
+      }
+      location.href = `/obra/${parsed.tokenId}/${parsed.serial}`;
+    });
+  </script>
+</body>
+</html>

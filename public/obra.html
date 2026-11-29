@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sello · Certificado de obra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap wrap-inner">
+      <a class="brand" href="/">Sello<span>.</span></a>
+      <a class="tag-nav" href="/">← Inicio</a>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <div class="loading">Verificando certificado…</div>
+  </main>
+
+  <footer class="wrap">
+    <p>Sello · regalías automáticas para artistas, certificadas en Hedera.</p>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script>
+    const main = document.getElementById("main");
+    const params = Sello.parseObraPath();
+    const shouldPoll = new URLSearchParams(location.search).get("poll") === "1";
+
+    function renderNotFound() {
+      main.innerHTML = `
+        <div class="badge badge-fail"><span class="mark">✗</span> No encontramos este certificado</div>
+        <p>Revisá el link o consultá con quien te mostró la obra.</p>
+        <div class="btn-row"><a class="btn btn-secondary" href="/">Verificar otra obra</a></div>`;
+    }
+
+    function eventLabel(ev) {
+      return Sello.EVENT_LABELS[ev.type] || ev.type;
+    }
+
+    function eventDesc(ev) {
+      if (ev.type === "MINT") {
+        return `Certificada por ${Sello.esc(ev.to || "el artista")}`;
+      }
+      const price = ev.priceHbar != null
+        ? ` · <span class="ev-price">${Sello.hbar(ev.priceHbar)} ℏ</span>`
+        : "";
+      return `${Sello.esc(ev.from || "?")} → ${Sello.esc(ev.to || "?")}${price}`;
+    }
+
+    function render(d) {
+      const a = d.artwork || {};
+      const img = a.imageUrl
+        ? `<img class="art-img" src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra")}" onerror="this.remove()">`
+        : "";
+      const timeline = (d.timeline || []).map((ev) => `
+        <li>
+          <div class="ev-title">${eventLabel(ev)}</div>
+          <div class="ev-meta">${eventDesc(ev)}</div>
+          ${ev.hashscanUrl ? `<a href="${Sello.esc(ev.hashscanUrl)}" target="_blank" rel="noopener">Ver en HashScan ↗</a>` : ""}
+        </li>`).join("");
+      const links = [];
+      if (d.hashscan && d.hashscan.token) {
+        links.push(`<a class="btn btn-secondary" href="${Sello.esc(d.hashscan.token)}" target="_blank" rel="noopener">Token en HashScan</a>`);
+      }
+      if (d.hashscan && d.hashscan.topic) {
+        links.push(`<a class="btn btn-secondary" href="${Sello.esc(d.hashscan.topic)}" target="_blank" rel="noopener">Registro HCS</a>`);
+      }
+      main.innerHTML = `
+        <div class="badge badge-ok"><span class="mark">✓</span> Obra original certificada</div>
+        ${img}
+        <h1 style="font-size:32px">${Sello.esc(a.title || "Obra sin título")}</h1>
+        <dl class="data-list">
+          ${a.technique ? `<dt>Técnica</dt><dd>${Sello.esc(a.technique)}</dd>` : ""}
+          ${a.year ? `<dt>Año</dt><dd>${Sello.esc(a.year)}</dd>` : ""}
+          ${a.size ? `<dt>Medidas</dt><dd>${Sello.esc(a.size)}</dd>` : ""}
+          ${a.artist ? `<dt>Artista</dt><dd>${Sello.esc(a.artist)}</dd>` : ""}
+          ${d.owner ? `<dt>Dueño actual</dt><dd>${Sello.esc(d.owner.alias || "")} <span class="hint" style="display:inline">(${Sello.esc(d.owner.accountId || "")})</span></dd>` : ""}
+        </dl>
+        <h2>Historia de la obra</h2>
+        <ul class="timeline">${timeline || '<li><div class="ev-meta">Sin eventos todavía.</div></li>'}</ul>
+        <div class="royalty-total">Regalías pagadas al artista: ${Sello.hbar(d.royaltiesPaidHbar)} ℏ</div>
+        <div class="btn-row">${links.join("")}</div>`;
+      document.title = `Sello · ${a.title || "Certificado"}`;
+    }
+
+    async function verify(remainingPolls) {
+      try {
+        const { ok, status, data } = await Sello.apiGet(`/api/verify/${params.tokenId}/${params.serial}`);
+        if (status === 404 || (data && data.found === false)) {
+          renderNotFound();
+          return;
+        }
+        if (!ok) throw new Error();
+        render(data);
+      } catch (_) {
+        if (remainingPolls > 0) {
+          main.innerHTML = `<div class="loading">Actualizando…</div>`;
+          setTimeout(() => verify(remainingPolls - 1), 3000);
+        } else {
+          main.innerHTML = Sello.errorBox(Sello.GENERIC_ERROR);
+        }
+      }
+    }
+
+    if (!params) {
+      renderNotFound();
+    } else {
+      verify(shouldPoll ? 10 : 0); // poll every 3 s, up to ~30 s (Mirror Node lag)
+    }
+  </script>
+</body>
+</html>
