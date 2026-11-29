@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sello · Cómo funciona</title>
+  <meta name="description" content="Cómo funciona Sello: una sola transacción atómica en Hedera paga al vendedor, le paga la regalía a la artista y cambia el dueño del certificado.">
+  <meta property="og:title" content="Sello · Cómo funciona">
+  <meta property="og:description" content="La reventa de una obra, explicada paso a paso: regalía automática del 10 % para la artista en cada reventa.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%236b1f3a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/como-funciona.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap wrap-inner">
+      <a class="brand" href="/">Sello<span>.</span></a>
+      <nav class="site-nav" aria-label="Principal">
+        <span class="nav-links"><a href="/galeria">Galería</a><a href="/como-funciona">Cómo funciona</a><a href="/galerias">Para galerías</a><a href="/faq">Preguntas</a><a class="btn nav-cta" href="/artista">Certificar obra</a></span>
+        <details class="nav-menu">
+          <summary><span class="nav-burger" aria-hidden="true"></span><span class="sr-only">Menú</span></summary>
+          <div class="nav-panel">
+            <a href="/">Inicio</a>
+            <a href="/galeria">Galería</a>
+            <a href="/como-funciona">Cómo funciona</a>
+            <a href="/galerias">Para galerías</a>
+            <a href="/faq">Preguntas</a>
+            <a href="/artista">Certificar obra</a>
+          </div>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1 class="rise">Cómo funciona Sello</h1>
+    <p class="lede rise rise-2">Una sola transacción en Hedera paga al vendedor, le paga la regalía a la artista y cambia el dueño del certificado. Mirá cómo.</p>
+
+    <!-- ============ Estrella: la reventa ============ -->
+    <section class="explainer reveal">
+      <h2>La reventa, paso a paso</h2>
+      <p class="expl-lede">Una obra se revende por <span id="lede-price">200 ℏ</span>. Esto es lo que pasa dentro de la transacción.</p>
+
+      <div class="stage" id="tx-stage" data-step="0">
+        <svg class="tx-svg" viewBox="0 0 640 480" role="img"
+             aria-label="Diagrama de una reventa: el comprador paga 200 ℏ y en la misma transacción el vendedor recibe 178, la artista 20 y Sello 2, mientras el NFT cambia de dueño">
+          <!-- canales -->
+          <path class="chan" d="M172 92 L276 189"/>
+          <path class="chan" d="M276 271 L172 366"/>
+          <path class="chan" d="M364 189 L468 92"/>
+          <path class="chan" d="M364 271 L468 366"/>
+          <path class="chan" d="M100 334 L100 130"/>
+          <!-- flujos que se dibujan -->
+          <path class="flow" id="f-pay"    d="M172 92 L276 189"   pathLength="1"/>
+          <path class="flow" id="f-seller" d="M276 271 L172 366" pathLength="1"/>
+          <path class="flow" id="f-artist" d="M364 189 L468 92"  pathLength="1"/>
+          <path class="flow" id="f-sello"  d="M364 271 L468 366" pathLength="1"/>
+          <path class="flow" id="f-nft"    d="M100 334 L100 130" pathLength="1"/>
+
+          <!-- nodo de transacción -->
+          <circle class="tx-ring" cx="320" cy="230" r="72"/>
+          <circle class="tx-core" cx="320" cy="230" r="58"/>
+          <text class="tx-t1" x="320" y="226" text-anchor="middle">1 tx</text>
+          <text class="tx-t2" x="320" y="248" text-anchor="middle">atómica</text>
+
+          <!-- actores -->
+          <g class="actor">
+            <rect x="30" y="56" width="140" height="68" rx="10"/>
+            <text class="a-name" x="100" y="86" text-anchor="middle">Comprador</text>
+            <text class="a-sub" x="100" y="108" text-anchor="middle">paga la obra</text>
+          </g>
+          <g class="actor">
+            <rect x="30" y="336" width="140" height="68" rx="10"/>
+            <text class="a-name" x="100" y="366" text-anchor="middle">Vendedor</text>
+            <text class="a-sub" x="100" y="388" text-anchor="middle">la revende</text>
+          </g>
+          <g class="actor">
+            <rect x="470" y="56" width="140" height="68" rx="10"/>
+            <text class="a-name" x="540" y="86" text-anchor="middle">Artista</text>
+            <text class="a-sub" x="540" y="108" text-anchor="middle">cobra la regalía</text>
+          </g>
+          <g class="actor">
+            <rect x="470" y="336" width="140" height="68" rx="10"/>
+            <text class="a-name" x="540" y="366" text-anchor="middle">Sello</text>
+            <text class="a-sub" x="540" y="388" text-anchor="middle">comisión 1 %</text>
+          </g>
+
+          <!-- monedas -->
+          <g class="coin" id="c-pay"><circle r="13"/><text y="5.5" text-anchor="middle">ℏ</text></g>
+          <g class="coin" id="c-seller"><circle r="13"/><text y="5.5" text-anchor="middle">ℏ</text></g>
+          <g class="coin" id="c-artist"><circle r="13"/><text y="5.5" text-anchor="middle">ℏ</text></g>
+          <g class="coin" id="c-sello"><circle r="13"/><text y="5.5" text-anchor="middle">ℏ</text></g>
+
+          <!-- el NFT -->
+          <g id="nft-card">
+            <rect class="nft-frame" width="44" height="56" rx="5"/>
+            <rect class="nft-mat" x="5" y="5" width="34" height="36" rx="2"/>
+            <circle class="nft-sun" cx="15" cy="16" r="4.5"/>
+            <path class="nft-mtn" d="M8 41 L19 26 L27 33 L36 21 L36 41 Z"/>
+            <text class="nft-t" x="22" y="51" text-anchor="middle">NFT</text>
+          </g>
+
+          <!-- chips de montos -->
+          <g class="chip chip-pill" id="chip-buyer" transform="translate(14 14)">
+            <g class="pop chip-out"><rect width="126" height="32" rx="16"/><text x="63" y="21" text-anchor="middle"><tspan id="amt-buyer">−200 ℏ</tspan></text></g>
+          </g>
+          <g class="chip chip-pill" id="chip-nft" transform="translate(148 14)">
+            <g class="pop chip-nft"><rect width="84" height="32" rx="16"/><text x="42" y="21" text-anchor="middle">+ NFT</text></g>
+          </g>
+          <g class="chip chip-pill" id="chip-seller" transform="translate(14 296)">
+            <g class="pop chip-gain"><rect width="126" height="32" rx="16"/><text x="63" y="21" text-anchor="middle"><tspan id="amt-seller">+178 ℏ</tspan></text></g>
+          </g>
+          <g class="chip chip-pill" id="chip-artist" transform="translate(436 14)">
+            <g class="pop chip-gain"><rect width="170" height="32" rx="16"/><text x="85" y="21" text-anchor="middle"><tspan id="amt-artist">+20 ℏ · 10 %</tspan></text></g>
+          </g>
+          <g class="chip chip-pill" id="chip-sello" transform="translate(446 296)">
+            <g class="pop chip-gain"><rect width="150" height="32" rx="16"/><text x="75" y="21" text-anchor="middle"><tspan id="amt-sello">+2 ℏ · 1 %</tspan></text></g>
+          </g>
+
+          <!-- registro HCS -->
+          <rect class="hcs-box" x="40" y="432" width="560" height="40" rx="8"/>
+          <g class="hcs-tag" transform="translate(52 442)">
+            <rect width="48" height="20" rx="10"/><text x="24" y="14.5" text-anchor="middle">HCS</text>
+          </g>
+          <g transform="translate(114 457)">
+            <text class="hcs-entry hcs-in">RESALE · NFT #10 · <tspan id="amt-hcs">200</tspan> ℏ · ✓ orden de consenso</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="tx-controls">
+        <div class="step-pills" role="group" aria-label="Pasos de la transacción">
+          <button class="spill" type="button" data-goto="1"><b>1</b> Pago</button>
+          <button class="spill" type="button" data-goto="2"><b>2</b> Regalía automática</button>
+          <button class="spill" type="button" data-goto="3"><b>3</b> NFT cambia de dueño</button>
+          <button class="spill" type="button" data-goto="4"><b>4</b> Registro en HCS</button>
+        </div>
+        <button class="btn" id="tx-play" type="button">Reproducir</button>
+      </div>
+      <p class="tx-caption" id="tx-caption" role="status"></p>
+      <p class="atomic-tag">Una sola transacción atómica en Hedera Token Service</p>
+
+      <div class="card price-card">
+        <label for="price" style="margin-top:0">Precio de la reventa: <output id="price-out" for="price">200 ℏ</output></label>
+        <input type="range" id="price" min="50" max="500" step="5" value="200">
+        <p class="split-line" id="split-line"></p>
+      </div>
+    </section>
+
+    <!-- ============ Transferencia sin pago ============ -->
+    <section class="explainer reveal">
+      <h2>¿Y si la regalan o la venden por fuera?</h2>
+      <p class="expl-lede">Cuando la obra cambia de manos sin pago, Hedera cobra una tarifa fija de <strong>5 ℏ</strong> al receptor y se la paga a la artista. <strong>Nadie puede saltearse a la artista.</strong></p>
+
+      <div class="stage mini" id="fb-stage">
+        <svg viewBox="0 0 640 300" role="img"
+             aria-label="Diagrama de transferencia sin pago: el NFT pasa al receptor y una tarifa de 5 ℏ llega a la artista automáticamente">
+          <path class="chan" d="M142 80 L532 80"/>
+          <path class="chan" d="M500 114 L352 192"/>
+          <path id="f-nft2" d="M142 80 L532 80" pathLength="1"/>
+          <path id="f-coin2" d="M500 114 L352 192" pathLength="1"/>
+
+          <g class="actor">
+            <rect x="35" y="46" width="140" height="68" rx="10"/>
+            <text class="a-name" x="105" y="76" text-anchor="middle">Dueño</text>
+            <text class="a-sub" x="105" y="98" text-anchor="middle">regala la obra</text>
+          </g>
+          <g class="actor">
+            <rect x="465" y="46" width="140" height="68" rx="10"/>
+            <text class="a-name" x="535" y="76" text-anchor="middle">Receptor</text>
+            <text class="a-sub" x="535" y="98" text-anchor="middle">la recibe</text>
+          </g>
+          <g class="actor">
+            <rect x="250" y="201" width="140" height="68" rx="10"/>
+            <text class="a-name" x="320" y="231" text-anchor="middle">Artista</text>
+            <text class="a-sub" x="320" y="253" text-anchor="middle">cobra igual</text>
+          </g>
+
+          <g id="fb-nft">
+            <rect class="nft-frame" width="44" height="56" rx="5"/>
+            <rect class="nft-mat" x="5" y="5" width="34" height="36" rx="2"/>
+            <circle class="nft-sun" cx="15" cy="16" r="4.5"/>
+            <path class="nft-mtn" d="M8 41 L19 26 L27 33 L36 21 L36 41 Z"/>
+            <text class="nft-t" x="22" y="51" text-anchor="middle">NFT</text>
+          </g>
+          <g class="coin" id="fb-coin"><circle r="13"/><text y="5.5" text-anchor="middle">ℏ</text></g>
+
+          <g class="chip chip-pill" id="fb-chip-out" transform="translate(430 120)">
+            <g class="pop chip-out"><rect width="88" height="32" rx="16"/><text x="44" y="21" text-anchor="middle">−5 ℏ</text></g>
+          </g>
+          <g class="chip chip-pill" id="fb-chip-in" transform="translate(400 216)">
+            <g class="pop chip-gain"><rect width="150" height="32" rx="16"/><text x="75" y="21" text-anchor="middle">+5 ℏ fallback</text></g>
+          </g>
+        </svg>
+      </div>
+      <button class="btn btn-secondary mini-play" id="fb-play" type="button">Ver la transferencia</button>
+    </section>
+
+    <!-- ============ Falsificación ============ -->
+    <section class="explainer reveal">
+      <h2>¿Y si copian el nombre?</h2>
+      <p class="expl-lede">Cualquiera puede crear una colección llamada «Sello · Lucía Ferrer». El certificado se cruza con el contrato inteligente <strong>SelloRegistry</strong>: solo la colección registrada es oficial.</p>
+
+      <div class="stage mini" id="cf-stage">
+        <svg viewBox="0 0 640 300" role="img"
+             aria-label="Diagrama antifalsificación: una colección copiada se consulta contra el registro del contrato inteligente y se marca como no oficial">
+          <path class="cf-link" d="M262 72 L426 132"/>
+          <path class="cf-link" d="M262 232 L426 168"/>
+
+          <!-- registro on-chain -->
+          <g class="reg-box">
+            <rect x="426" y="105" width="180" height="90" rx="10"/>
+            <text class="r-name" x="516" y="142" text-anchor="middle">SelloRegistry</text>
+            <text class="r-id" x="516" y="168" text-anchor="middle">0.0.11655628</text>
+          </g>
+
+          <!-- colecciones -->
+          <g class="col-chip" id="cf-real" transform="translate(30 52)">
+            <rect width="230" height="40" rx="20"/>
+            <text x="115" y="17" text-anchor="middle">Sello · Lucía Ferrer</text>
+            <text class="c-id" x="115" y="31" text-anchor="middle">0.0.11655320</text>
+          </g>
+          <g class="col-chip" id="cf-fake" transform="translate(30 212)">
+            <g id="cf-fake-in">
+              <rect width="230" height="40" rx="20"/>
+              <text x="115" y="17" text-anchor="middle">Sello · Lucía Ferrer</text>
+              <text class="c-id" x="115" y="31" text-anchor="middle">0.0.11655686</text>
+            </g>
+          </g>
+
+          <!-- consultas al contrato -->
+          <g class="qdot" id="qd1"><circle r="6"/></g>
+          <g class="qdot" id="qd2"><circle r="6"/></g>
+
+          <!-- veredictos -->
+          <g class="chip chip-pill" id="cf-ok" transform="translate(30 100)">
+            <g class="pop chip-good"><rect width="176" height="34" rx="17"/><text x="88" y="22" text-anchor="middle">✓ Colección oficial</text></g>
+          </g>
+          <g class="chip chip-pill" id="cf-bad" transform="translate(30 258)">
+            <g class="pop chip-bad"><rect width="160" height="34" rx="17"/><text x="80" y="22" text-anchor="middle">✗ No oficial</text></g>
+          </g>
+        </svg>
+      </div>
+      <button class="btn btn-secondary mini-play" id="cf-play" type="button">Ver el chequeo</button>
+    </section>
+
+    <!-- ============ Ejemplo real ============ -->
+    <section class="explainer reveal">
+      <h2>Una reventa real, ya en la red</h2>
+      <div class="callout">
+        <div class="callout-num">200 ℏ</div>
+        <p class="callout-text">Esta reventa ya se hizo en Hedera Testnet: la artista cobró 20 ℏ y Sello 2 ℏ dentro de la misma transacción, sin que nadie tuviera que mover un dedo.</p>
+        <a class="btn" href="https://hashscan.io/testnet/transaction/0.0.11655314@1795911963.655406597" target="_blank" rel="noopener">Mirala en la red ↗</a>
+      </div>
+    </section>
+
+    <!-- ============ Para cada actor ============ -->
+    <section class="explainer reveal">
+      <h2>Para cada uno</h2>
+      <div class="actors-grid">
+        <div class="card">
+          <h3>Artista</h3>
+          <ol class="steps">
+            <li><strong>Certificás la obra</strong><p>La registrás con foto y datos; se emite el NFT en tu colección.</p></li>
+            <li><strong>Pegás la etiqueta QR</strong><p>Va en el dorso: es el certificado vivo de la pieza.</p></li>
+            <li><strong>Cobrás en cada reventa</strong><p>10 % automático, en la misma transacción. Sin trámites.</p></li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Comprador</h3>
+          <ol class="steps">
+            <li><strong>Escaneás el QR</strong><p>Ves la ficha completa: obra, artista y dueño actual.</p></li>
+            <li><strong>Verificás la historia</strong><p>Cada venta quedó grabada en Hedera, en orden.</p></li>
+            <li><strong>Comprás con confianza</strong><p>El certificado viaja con la obra. Para siempre.</p></li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Galería</h3>
+          <ol class="steps">
+            <li><strong>Certificás en lote</strong><p>Todas las piezas de la feria, con etiquetas con tu marca.</p></li>
+            <li><strong>Vendés con respaldo</strong><p>Cada obra muestra su historial verificable al instante.</p></li>
+            <li><strong>Sumás credibilidad</strong><p>Un plan por mes o por evento, sin sorpresas.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Hecho en Mendoza · Hedera Testnet</p>
+    <p class="foot-links">
+      <a href="https://github.com/Auca17/sello-hedera" target="_blank" rel="noopener">GitHub</a>
+      <a href="/como-funciona">Cómo funciona</a>
+      <a href="/faq">Preguntas</a>
+      <a href="/pitch">Modo presentación</a>
+      <a href="https://hashscan.io/testnet/token/0.0.11655320" target="_blank" rel="noopener">HashScan colección</a>
+    </p>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script src="/como-funciona.js"></script>
+</body>
+</html>

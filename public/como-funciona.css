@@ -1,0 +1,280 @@
+/* Sello · /como-funciona — animated explainers on the museum-catalogue system.
+   Motion rules: transform/opacity (+ stroke-dashoffset) only; reduced-motion
+   jumps to final states. */
+
+.explainer { margin-top: 8px; }
+.explainer .expl-lede { color: var(--muted); max-width: 40em; }
+
+/* ---------- Stage (shared diagram frame) ---------- */
+.stage {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(6px, 1.6vw, 18px);
+  margin: 22px 0 0;
+  overflow: hidden;
+}
+.stage svg { display: block; width: 100%; height: auto; }
+.stage text { user-select: none; }
+
+/* ---------- Diagram atoms ---------- */
+.actor rect { fill: var(--card); stroke: var(--line); }
+.actor .a-name {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.actor .a-sub { font-size: 14px; fill: var(--muted); }
+
+.tx-ring { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 7; }
+.tx-core { fill: var(--ink); }
+.tx-t1 { font-family: var(--serif); font-size: 24px; font-weight: 700; fill: var(--paper); }
+.tx-t2 { font-size: 14px; fill: var(--paper); opacity: 0.85; }
+
+.chan { fill: none; stroke: var(--line); stroke-width: 3; }
+.flow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.coin circle { fill: var(--accent); }
+.coin text {
+  font-size: 15px;
+  font-weight: 700;
+  fill: #fff;
+}
+.coin, .nftm, .pop {
+  opacity: 0;
+  transition:
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s ease-out;
+}
+.pop { transform: translateY(8px); }
+.chip .pop {
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s ease-out;
+}
+
+/* chips */
+.chip-pill rect { fill: var(--card); }
+.chip-pill text { font-size: 15px; font-weight: 700; }
+.chip-gain rect { stroke: var(--ok); }
+.chip-gain text { fill: var(--ok); }
+.chip-out rect { stroke: var(--muted); }
+.chip-out text { fill: var(--muted); }
+.chip-nft rect { stroke: var(--accent); }
+.chip-nft text { fill: var(--accent); }
+.chip-bad rect { stroke: var(--error); fill: var(--error-bg); }
+.chip-bad text { fill: var(--error); }
+.chip-good rect { stroke: var(--ok); fill: var(--ok-bg); }
+.chip-good text { fill: var(--ok); }
+
+/* mini artwork (the NFT) */
+.nft-frame { fill: #fffdfa; stroke: var(--accent); stroke-width: 2; }
+.nft-mat { fill: #ece5d6; }
+.nft-sun { fill: var(--accent); }
+.nft-mtn { fill: var(--accent-dark); }
+.nft-t { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: var(--muted); }
+
+/* HCS strip */
+.hcs-box { fill: var(--card); stroke: var(--line); }
+.hcs-tag rect { fill: var(--ink); }
+.hcs-tag text { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; fill: var(--paper); }
+.hcs-entry { font-size: 15.5px; fill: var(--ink); }
+.hcs-in { opacity: 0; transform: translateX(-16px); transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* ---------- Star diagram · step states ---------- */
+/* step 1 · pago */
+#tx-stage[data-step="1"] #f-pay,
+#tx-stage[data-step="2"] #f-pay,
+#tx-stage[data-step="3"] #f-pay,
+#tx-stage[data-step="4"] #f-pay { stroke-dashoffset: 0; }
+
+#tx-stage[data-step="1"] #c-pay,
+#tx-stage[data-step="2"] #c-pay,
+#tx-stage[data-step="3"] #c-pay,
+#tx-stage[data-step="4"] #c-pay { opacity: 1; transform: translate(276px, 189px); transition-delay: 0.15s; }
+
+#tx-stage[data-step="1"] #chip-buyer .pop,
+#tx-stage[data-step="2"] #chip-buyer .pop,
+#tx-stage[data-step="3"] #chip-buyer .pop,
+#tx-stage[data-step="4"] #chip-buyer .pop { opacity: 1; transform: none; transition-delay: 0.7s; }
+
+/* step 2 · regalía automática (staggered) */
+#tx-stage[data-step="2"] #f-seller, #tx-stage[data-step="3"] #f-seller, #tx-stage[data-step="4"] #f-seller { stroke-dashoffset: 0; }
+#tx-stage[data-step="2"] #f-artist, #tx-stage[data-step="3"] #f-artist, #tx-stage[data-step="4"] #f-artist { stroke-dashoffset: 0; transition-delay: 0.15s; }
+#tx-stage[data-step="2"] #f-sello,  #tx-stage[data-step="3"] #f-sello,  #tx-stage[data-step="4"] #f-sello  { stroke-dashoffset: 0; transition-delay: 0.3s; }
+
+#tx-stage[data-step="2"] #c-seller, #tx-stage[data-step="3"] #c-seller, #tx-stage[data-step="4"] #c-seller {
+  opacity: 1; transform: translate(172px, 366px); transition-delay: 0.25s;
+}
+#tx-stage[data-step="2"] #c-artist, #tx-stage[data-step="3"] #c-artist, #tx-stage[data-step="4"] #c-artist {
+  opacity: 1; transform: translate(468px, 92px); transition-delay: 0.4s;
+}
+#tx-stage[data-step="2"] #c-sello, #tx-stage[data-step="3"] #c-sello, #tx-stage[data-step="4"] #c-sello {
+  opacity: 1; transform: translate(468px, 366px); transition-delay: 0.55s;
+}
+#tx-stage[data-step="2"] #chip-seller .pop, #tx-stage[data-step="3"] #chip-seller .pop, #tx-stage[data-step="4"] #chip-seller .pop { opacity: 1; transform: none; transition-delay: 0.9s; }
+#tx-stage[data-step="2"] #chip-artist .pop, #tx-stage[data-step="3"] #chip-artist .pop, #tx-stage[data-step="4"] #chip-artist .pop { opacity: 1; transform: none; transition-delay: 1.05s; }
+#tx-stage[data-step="2"] #chip-sello .pop,  #tx-stage[data-step="3"] #chip-sello .pop,  #tx-stage[data-step="4"] #chip-sello .pop  { opacity: 1; transform: none; transition-delay: 1.2s; }
+
+/* step 3 · el NFT cambia de dueño */
+#tx-stage[data-step="3"] #f-nft, #tx-stage[data-step="4"] #f-nft { stroke-dashoffset: 0; }
+#tx-stage[data-step="3"] #nft-card, #tx-stage[data-step="4"] #nft-card { transform: translate(78px, 102px); }
+#tx-stage[data-step="3"] #chip-nft .pop, #tx-stage[data-step="4"] #chip-nft .pop { opacity: 1; transform: none; transition-delay: 0.75s; }
+
+/* step 4 · registro en HCS */
+#tx-stage[data-step="4"] .hcs-in { opacity: 1; transform: none; transition-delay: 0.3s; }
+
+/* coin rest positions (start of each leg) */
+#c-pay    { transform: translate(172px, 92px); }
+#c-seller { transform: translate(276px, 271px); }
+#c-artist { transform: translate(364px, 189px); }
+#c-sello  { transform: translate(364px, 271px); }
+#nft-card {
+  transform: translate(78px, 306px);
+  opacity: 1;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s;
+}
+
+/* ---------- Controls ---------- */
+.tx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+.step-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.spill {
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid #c9bfa9;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.spill b { color: var(--accent); margin-right: 6px; }
+.spill:hover { border-color: var(--accent); color: var(--accent); }
+.spill.done { border-color: var(--accent); color: var(--accent); }
+.spill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.spill.on b { color: #fff; }
+.spill.on:hover { color: #fff; }
+
+.tx-caption {
+  min-height: 1.6em;
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 16.5px;
+}
+.tx-caption b { color: var(--ink); }
+
+.atomic-tag {
+  display: table;
+  margin: 16px auto 0;
+  padding: 8px 20px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
+.price-card { margin-top: 26px; }
+.price-card output { font-weight: 700; color: var(--accent-dark); }
+.split-line { font-size: 16px; color: var(--muted); margin: 14px 0 0; }
+.split-line b { color: var(--ink); white-space: nowrap; }
+
+/* ---------- Mini diagrams ---------- */
+.mini-play { margin-top: 16px; }
+
+/* fallback: NFT + 5 ℏ coin */
+#fb-nft  { transform: translate(120px, 52px); opacity: 1; transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+#fb-coin { transform: translate(500px, 114px); opacity: 0; }
+#fb-stage.played #f-nft2 { stroke-dashoffset: 0; }
+#fb-stage.played #fb-nft { transform: translate(510px, 52px); }
+#fb-stage.played #f-coin2 { stroke-dashoffset: 0; transition-delay: 0.9s; }
+#fb-stage.played #fb-coin { opacity: 1; transform: translate(352px, 192px); transition-delay: 1s; }
+#fb-stage.played #fb-chip-out .pop { opacity: 1; transform: none; transition-delay: 1s; }
+#fb-stage.played #fb-chip-in .pop { opacity: 1; transform: none; transition-delay: 1.75s; }
+#f-nft2, #f-coin2 {
+  fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* falsificación: query dots + verdict stamps */
+.qdot circle { fill: var(--ink); }
+.qdot { opacity: 0; }
+.cf-link { fill: none; stroke: var(--line); stroke-width: 2.5; stroke-dasharray: 2 8; stroke-linecap: round; }
+.reg-box rect { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; }
+.reg-box .r-name { font-family: var(--serif); font-size: 19px; font-weight: 600; fill: var(--ink); }
+.reg-box .r-id { font-size: 13.5px; fill: var(--muted); }
+.col-chip rect { fill: var(--card); stroke: var(--line); }
+.col-chip text { font-size: 14.5px; font-weight: 600; fill: var(--ink); }
+.col-chip .c-id { fill: var(--muted); font-weight: 400; }
+
+#cf-stage.played #qd1 { animation: q1 1.5s cubic-bezier(0.45, 0, 0.55, 1) both; }
+#cf-stage.played #qd2 { animation: q2 1.5s cubic-bezier(0.45, 0, 0.55, 1) 1.7s both; }
+@keyframes q1 {
+  0%   { opacity: 0; transform: translate(262px, 72px); }
+  12%  { opacity: 1; }
+  45%  { opacity: 1; transform: translate(426px, 132px); }
+  80%  { opacity: 1; transform: translate(262px, 72px); }
+  100% { opacity: 0; transform: translate(262px, 72px); }
+}
+@keyframes q2 {
+  0%   { opacity: 0; transform: translate(262px, 232px); }
+  12%  { opacity: 1; }
+  45%  { opacity: 1; transform: translate(426px, 168px); }
+  80%  { opacity: 1; transform: translate(262px, 232px); }
+  100% { opacity: 0; transform: translate(262px, 232px); }
+}
+#cf-stage.played #cf-ok .pop   { opacity: 1; transform: none; transition-delay: 1.35s; }
+#cf-stage.played #cf-bad .pop  { opacity: 1; transform: none; transition-delay: 3.05s; }
+#cf-stage.played #cf-fake rect { stroke: var(--error); transition-delay: 3.05s; }
+#cf-stage.played #cf-fake-in { animation: cf-shake 0.4s ease 3.1s; }
+@keyframes cf-shake {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-5px); }
+  55% { transform: translateX(5px); }
+  80% { transform: translateX(-3px); }
+}
+
+/* ---------- Actor steps ---------- */
+.actors-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.actors-grid .card { margin-bottom: 0; }
+.actors-grid h3 { margin-top: 0; }
+.actors-grid .steps { margin: 10px 0 0; }
+.actors-grid .steps li { padding-bottom: 22px; }
+.actors-grid .steps li:last-child { padding-bottom: 4px; }
+@media (min-width: 900px) {
+  .actors-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---------- Reduced motion: show final states ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .coin, .nftm, .pop, .hcs-in, #nft-card, #fb-nft, #fb-coin { transition: none !important; }
+  .qdot, #cf-fake-in { animation: none !important; }
+}
