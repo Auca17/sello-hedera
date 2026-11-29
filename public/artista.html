@@ -52,9 +52,11 @@
 
     <div id="mint-result"></div>
 
+    <div id="earnings"></div>
+
     <h2>Mis obras</h2>
     <div id="royalties"></div>
-    <div id="art-list" class="loading">Cargando obras…</div>
+    <div id="art-list"><div class="skel-group"><div class="skel skel-row"></div><div class="skel skel-row"></div><div class="skel skel-row"></div></div></div>
   </main>
 
   <footer class="wrap">
@@ -68,7 +70,82 @@
     const resultEl = document.getElementById("mint-result");
     const listEl = document.getElementById("art-list");
     const royaltiesEl = document.getElementById("royalties");
+    const earningsEl = document.getElementById("earnings");
 
+    const MINT_STEPS = ["Subiendo datos", "Creando NFT en Hedera", "Registrando en HCS", "¡Listo!"];
+    let mintTimer = null;
+
+    function startMintSteps() {
+      statusEl.innerHTML = `<div class="mint-steps" role="status">${MINT_STEPS.map((s, i) =>
+        `<div class="mstep" data-step="${i}">${s}</div>`).join("")}</div>`;
+      const steps = statusEl.querySelectorAll(".mstep");
+      let i = 0;
+      steps[0].classList.add("active");
+      mintTimer = setInterval(() => {
+        if (i < MINT_STEPS.length - 2) {
+          steps[i].classList.replace("active", "done");
+          steps[++i].classList.add("active");
+        }
+      }, 1400);
+    }
+
+    function finishMintSteps() {
+      clearInterval(mintTimer);
+      statusEl.querySelectorAll(".mstep").forEach((s) => {
+        s.classList.remove("active");
+        s.classList.add("done");
+      });
+    }
+
+    function stopMintSteps() {
+      clearInterval(mintTimer);
+      statusEl.innerHTML = "";
+    }
+
+    /* ---------- Earnings chart ---------- */
+    function renderEarnings(d) {
+      const pts = d.points || [];
+      if (!pts.length) return;
+      const W = 640, H = 220, PAD = 14;
+      const maxY = Math.max(...pts.map((p) => p.cumulativeHbar), 1);
+      const xs = (i) => PAD + (pts.length === 1 ? W / 2 - PAD : (i / (pts.length - 1)) * (W - PAD * 2));
+      const ys = (v) => H - PAD - (v / maxY) * (H - PAD * 2);
+      const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xs(i).toFixed(1)},${ys(p.cumulativeHbar).toFixed(1)}`).join(" ");
+      const area = `${line} L${xs(pts.length - 1).toFixed(1)},${H - PAD} L${xs(0).toFixed(1)},${H - PAD} Z`;
+      const dots = pts.map((p, i) => {
+        const color = p.kind === "royalty" ? "#256b48" : "#6b1f3a";
+        const date = p.ts ? new Date(p.ts).toLocaleDateString("es-UY") : "";
+        const label = `${p.kind === "royalty" ? "Regalía" : "Venta primaria"}: +${Sello.hbar(p.amountHbar)} ℏ · ${p.title || "Obra"} · ${date}`;
+        return `<circle cx="${xs(i).toFixed(1)}" cy="${ys(p.cumulativeHbar).toFixed(1)}" r="5" fill="${color}" stroke="#fffdfa" stroke-width="2"><title>${Sello.esc(label)}</title></circle>`;
+      }).join("");
+      earningsEl.innerHTML = `
+        <h2>Tus ingresos</h2>
+        <div class="card">
+          <div class="earn-head">
+            <span class="earn-total">Ganaste ${Sello.hbar(d.totalHbar)} ℏ</span>
+            <span class="earn-roy">· ${Sello.hbar(d.royaltiesHbar)} ℏ por regalías</span>
+          </div>
+          <svg class="earn-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de ingresos acumulados de la artista">
+            <path d="${area}" fill="#6b1f3a" opacity="0.08"/>
+            <path d="${line}" fill="none" stroke="#6b1f3a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            ${dots}
+          </svg>
+          <div class="earn-legend">
+            <span><i style="background:#6b1f3a"></i>Venta primaria</span>
+            <span><i style="background:#256b48"></i>Regalía</span>
+          </div>
+        </div>`;
+    }
+
+    async function loadEarnings() {
+      try {
+        const { ok, data } = await Sello.apiGet("/api/earnings");
+        if (!ok || !data) return; // render nothing if unavailable
+        renderEarnings(data);
+      } catch (_) { /* render nothing */ }
+    }
+
+    /* ---------- Artwork list ---------- */
     function renderList(artworks) {
       if (!artworks.length) {
         listEl.className = "empty";
@@ -91,6 +168,7 @@
               <span class="chip ${chipClass}">${label}</span>
               <div class="links">
                 <a href="${obraPath}">Ver certificado</a>
+                <a href="/api/artworks/${Sello.esc(a.serial)}/certificate.pdf" target="_blank" rel="noopener">Certificado PDF</a>
                 <a href="${obraPath}/vender">Vender</a>
               </div>
             </div>
@@ -116,7 +194,7 @@
       resultEl.innerHTML = "";
       const btn = document.getElementById("mint-btn");
       btn.disabled = true;
-      statusEl.innerHTML = `<div class="loading">Certificando en Hedera…</div>`;
+      startMintSteps();
       try {
         const body = {
           title: document.getElementById("f-title").value.trim(),
@@ -126,12 +204,14 @@
           imageUrl: document.getElementById("f-image").value.trim(),
         };
         const { ok, data } = await Sello.apiPost("/api/artworks", body);
-        statusEl.innerHTML = "";
         if (!ok) {
+          stopMintSteps();
           const msg = (data && data.error) || Sello.GENERIC_ERROR;
           statusEl.innerHTML = Sello.errorBox(msg);
           return;
         }
+        finishMintSteps();
+        setTimeout(() => { statusEl.innerHTML = ""; }, 900);
         resultEl.innerHTML = `
           <div class="card success-card rise">
             <h3 style="margin-top:0">✓ Obra certificada</h3>
@@ -140,14 +220,17 @@
               <a class="btn" href="${Sello.esc(data.verifyUrl || `/obra/${data.tokenId}/${data.serial}`)}">Ver certificado</a>
               <a class="btn btn-secondary" href="${Sello.esc(data.hashscanUrl)}" target="_blank" rel="noopener">Ver en HashScan</a>
             </div>
-            <div class="links" style="display:flex;gap:18px;margin-top:18px;font-size:15px">
+            <div class="links" style="display:flex;gap:18px;margin-top:18px;font-size:15px;flex-wrap:wrap">
+              <a href="/api/artworks/${data.serial}/certificate.pdf" target="_blank" rel="noopener">Certificado PDF</a>
               <a href="/api/artworks/${data.serial}/label.png" target="_blank" rel="noopener">Etiqueta QR (PNG)</a>
               <a href="/api/artworks/${data.serial}/label.pdf" target="_blank" rel="noopener">Etiqueta QR (PDF)</a>
             </div>
           </div>`;
         form.reset();
         loadArtworks();
+        loadEarnings();
       } catch (_) {
+        stopMintSteps();
         statusEl.innerHTML = Sello.errorBox(Sello.GENERIC_ERROR);
       } finally {
         btn.disabled = false;
@@ -155,6 +238,7 @@
     });
 
     loadArtworks();
+    loadEarnings();
   </script>
 </body>
 </html>

@@ -36,7 +36,7 @@
     const shouldPoll = new URLSearchParams(location.search).get("poll") === "1";
 
     const SEAL_SVG = `
-      <svg class="seal" viewBox="0 0 80 80" aria-hidden="true">
+      <svg class="seal seal-stamp" viewBox="0 0 80 80" aria-hidden="true">
         <circle cx="40" cy="40" r="38" fill="none" stroke="#6b1f3a" stroke-width="1.5"/>
         <circle cx="40" cy="40" r="30" fill="none" stroke="#6b1f3a" stroke-width="1"/>
         <circle cx="40" cy="40" r="34" fill="none" stroke="#6b1f3a" stroke-width="0.5"/>
@@ -108,15 +108,13 @@
 
     async function shareCert() {
       const url = location.origin + location.pathname;
-      const msg = document.getElementById("share-msg");
       if (navigator.share) {
         try { await navigator.share({ title: document.title, url }); } catch (_) { /* cancelled */ }
         return;
       }
       try {
         await navigator.clipboard.writeText(url);
-        msg.textContent = "¡Link copiado!";
-        setTimeout(() => { msg.textContent = ""; }, 3000);
+        Sello.toast("¡Link copiado!");
       } catch (_) {
         prompt("Copiá el link del certificado:", url);
       }
@@ -166,7 +164,7 @@
         ? `<p class="verify-count rise">${EYE_SVG} Verificada ${Sello.hbar(d.verifications)} veces</p>`
         : "";
       main.innerHTML = `
-        <div class="badge badge-ok rise"><span class="mark">✓</span> Obra original certificada</div>
+        <div class="badge badge-ok badge-pulse"><span class="mark">✓</span> Obra original certificada</div>
         ${verifyCount}
         <div class="cert rise rise-2"><div class="cert-inner">
           ${SEAL_SVG}
@@ -192,17 +190,22 @@
           <h2>Procedencia</h2>
           <ul class="timeline">${timeline || '<li><div class="ev-meta">Sin eventos todavía.</div></li>'}</ul>
           <div class="callout">
-            <div class="callout-num">${Sello.hbar(d.royaltiesPaidHbar)} ℏ</div>
+            <div class="callout-num" id="roy-num">0 ℏ</div>
             <div class="callout-text">La artista ya cobró estas regalías por esta obra.</div>
           </div>
-          <div class="btn-row">${links.join("")}</div>
+          <div class="btn-row">
+            <a class="btn" href="/api/artworks/${Sello.esc(params.serial)}/certificate.pdf" target="_blank" rel="noopener">Descargar certificado (PDF)</a>
+            ${links.join("")}
+          </div>
           <div class="btn-row">
             <button class="btn btn-secondary" id="share-btn" type="button">Compartir certificado</button>
             <button class="btn btn-secondary" type="button" onclick="window.print()">Imprimir certificado</button>
           </div>
-          <p id="share-msg" class="hint" role="status"></p>
           <img class="print-qr print-only" src="/api/artworks/${Sello.esc(params.serial)}/label.png" alt="QR del certificado">
         </div></div>`;
+      const royEl = document.getElementById("roy-num");
+      const royVal = Number(d.royaltiesPaidHbar) || 0;
+      Sello.countUp(royEl, royVal, { suffix: " ℏ", decimals: Number.isInteger(royVal) ? 0 : 1, duration: 1100 });
       document.getElementById("share-btn").addEventListener("click", shareCert);
       document.title = `Sello · ${a.title || "Certificado"}`;
     }
