@@ -17,7 +17,18 @@
   <header class="site-header">
     <div class="wrap wrap-inner">
       <a class="brand" href="/">Sello<span>.</span></a>
-      <span class="tag-nav"><a href="/">Inicio</a> · <a href="/galeria">Galería</a> · <a href="/galerias">Para galerías</a></span>
+      <nav class="site-nav" aria-label="Principal">
+        <span class="nav-links"><a href="/">Inicio</a><a href="/galeria">Galería</a><a href="/galerias">Para galerías</a><a href="/artista">Soy artista</a></span>
+        <details class="nav-menu">
+          <summary><span class="nav-burger" aria-hidden="true"></span><span class="sr-only">Menú</span></summary>
+          <div class="nav-panel">
+            <a href="/">Inicio</a>
+            <a href="/galeria">Galería</a>
+            <a href="/galerias">Para galerías</a>
+            <a href="/artista">Soy artista</a>
+          </div>
+        </details>
+      </nav>
     </div>
   </header>
 
@@ -27,6 +38,11 @@
 
   <footer class="wrap">
     <p>Hecho en Mendoza · Hedera Testnet</p>
+    <p class="foot-links">
+      <a href="https://github.com/Auca17/sello-hedera" target="_blank" rel="noopener">GitHub</a>
+      <a href="/pitch">Modo presentación</a>
+      <a href="https://hashscan.io/testnet/token/0.0.11655320" target="_blank" rel="noopener">HashScan colección</a>
+    </p>
   </footer>
 
   <script src="/app.js"></script>
@@ -145,7 +161,7 @@
       }
       const a = d.artwork || {};
       const img = a.imageUrl
-        ? `<img class="art-img" src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra certificada")}" onerror="this.remove()">`
+        ? `<img class="art-img" src="${Sello.esc(a.imageUrl)}" alt="${Sello.esc(a.title || "Obra certificada")}" width="800" height="600" fetchpriority="high" onerror="this.remove()">`
         : "";
       const timeline = (d.timeline || []).map((ev) => `
         <li>
@@ -202,11 +218,18 @@
             <button class="btn btn-secondary" type="button" onclick="window.print()">Imprimir certificado</button>
           </div>
           <img class="print-qr print-only" src="/api/artworks/${Sello.esc(params.serial)}/label.png" alt="QR del certificado">
-        </div></div>`;
+        </div></div>
+        <div class="bar-space" aria-hidden="true"></div>
+        <div class="action-bar">
+          <button class="btn btn-secondary" id="share-btn-mobile" type="button">Compartir</button>
+          <a class="btn btn-secondary" href="/api/artworks/${Sello.esc(params.serial)}/certificate.pdf" target="_blank" rel="noopener">PDF</a>
+          <a class="btn" href="/obra/${Sello.esc(params.tokenId)}/${Sello.esc(params.serial)}/vender">Vender</a>
+        </div>`;
       const royEl = document.getElementById("roy-num");
       const royVal = Number(d.royaltiesPaidHbar) || 0;
       Sello.countUp(royEl, royVal, { suffix: " ℏ", decimals: Number.isInteger(royVal) ? 0 : 1, duration: 1100 });
       document.getElementById("share-btn").addEventListener("click", shareCert);
+      document.getElementById("share-btn-mobile").addEventListener("click", shareCert);
       document.title = `Sello · ${a.title || "Certificado"}`;
     }
 
