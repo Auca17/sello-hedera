@@ -7,7 +7,7 @@
   var fill = document.getElementById("progress-fill");
   var counter = document.getElementById("counter");
   var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var STAT_SLIDE = 6; // "Tracción en vivo" is slide 7 (0-based index 6)
+  var STAT_SLIDE = 9; // "No nos creas: verificalo" is slide 10 (0-based index 9)
   var current = -1;
 
   function clamp(i) { return Math.max(0, Math.min(total - 1, i)); }
@@ -162,5 +162,6 @@
     setStat("ingresos", ingresos, " ℏ");
   }
 
+  loadStats(); // prefetch (GET only) so the numbers are ready on slide 10
   go(slideFromHash());
 })();
