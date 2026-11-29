@@ -7,6 +7,7 @@
 | Testnet asset | HashScan |
 |---|---|
 | NFT collection (with royalty fees) | https://hashscan.io/testnet/token/0.0.11655320 |
+| SelloRegistry smart contract | https://hashscan.io/testnet/contract/0.0.11655628 |
 | HCS provenance topic | https://hashscan.io/testnet/topic/0.0.11655315 |
 | Resale with automatic 10% royalty | https://hashscan.io/testnet/transaction/0.0.11655314@1795911963.655406597 |
 
@@ -28,8 +29,10 @@ royalty**, enforced by Hedera Token Service instead of trust.
 4. **Primary sale:** the NFT and the HBAR move in **one atomic transfer**: 97% to the artist and a 3% platform fee.
 5. **Resale:** the NFT and the HBAR move in one transfer, and the **native HTS royalty fee** takes 10% for the artist and 1% for Sello automatically.
 6. **Unpaid transfer (gift / off-market):** with no HBAR in the transaction, HTS charges the royalty **fallback fee (5 ℏ)** to the receiver and pays it to the artist. Nobody can move a certified piece and skip the artist.
-7. **Public gallery** (`/galeria`) with impact stats (pieces, resales, royalties paid, Hedera events), all read from Hedera.
-8. Every event (MINT / SALE / RESALE / TRANSFER) is appended to an **HCS topic** as an immutable provenance log.
+7. **Official origin (anti-counterfeit):** the certificate shows "Colección oficial · registrada en contrato inteligente" only when the `SelloRegistry` smart contract lists the collection. Otherwise it warns the buyer.
+8. **Verification counter:** every QR scan is logged as a `VERIFY` event on HCS (throttled), and the certificate shows "Verificada N veces".
+9. **Public gallery** (`/galeria`) with impact stats (pieces, resales, royalties paid, Hedera events), all read from Hedera.
+10. Every event (MINT / SALE / RESALE / TRANSFER / VERIFY) is appended to an **HCS topic** as an immutable provenance log.
 
 ## Hedera usage
 | Service | Usage |
@@ -38,6 +41,7 @@ royalty**, enforced by Hedera Token Service instead of trust.
 | Testnet | Everything runs on testnet; the server refuses to start on any other network |
 | **HTS NFTs** | One NFT collection per artist (the artist is the treasury) and one NFT per artwork. The collection has native `CustomRoyaltyFee`s (10% artist + 1% platform, with a 5 ℏ fallback). Sales are atomic NFT+HBAR transfers |
 | **HCS** | Provenance topic with a JSON event per mint, sale and resale. It also serves as the artwork index, so the server stores no state |
+| **Smart Contracts** | `SelloRegistry` (Solidity, [`contracts/SelloRegistry.sol`](contracts/SelloRegistry.sol)) is the on-chain registry of official collections. Anyone can mint an NFT named after a real artist, but only collections registered here count as official. The verification page reads it through the Mirror Node `contracts/call` (free, no signature) |
 | **Mirror Node** | The verification page reads the owner, the topic events and `assessed_custom_fees` (royalties actually paid) |
 
 ## Business model
@@ -52,6 +56,7 @@ royalty**, enforced by Hedera Token Service instead of trust.
 npm install
 cp .env.example .env      # set OPERATOR_ID / OPERATOR_KEY from https://portal.hedera.com (testnet)
 npm run setup             # creates demo accounts, HCS topic and the royalty NFT collection (idempotent)
+npm run registry          # compiles + deploys the SelloRegistry contract and registers the collection
 npm run fund              # tops up the demo buyers to 300 ℏ (run before a live demo)
 npm run e2e               # fund + mint -> sale 100 ℏ -> resale 200 ℏ -> unpaid transfer, asserts fees via Mirror Node
 npm start                 # http://localhost:3000
