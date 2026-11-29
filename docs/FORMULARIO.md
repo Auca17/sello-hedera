@@ -14,7 +14,7 @@
 Sello — Equipo Sello
 ```
 
-**Descripción del proyecto** (máx. 100 palabras; esta tiene 92):
+**Descripción del proyecto** (máx. 100 palabras; esta tiene 98):
 ```
 Sello convierte cada obra de arte física en un certificado vivo en Hedera. La artista certifica su obra y pega una etiqueta QR: cualquiera la escanea y ve si es original, quién es el dueño y toda su historia. Cuando la obra se revende, Hedera Token Service le paga automáticamente el 10 % a la artista en la misma transacción; si alguien la transfiere sin pagar, igual cobra una regalía mínima. Un contrato inteligente registra las colecciones oficiales y delata falsificaciones. Resolvemos dos problemas de artistas de Mendoza: obras falsificadas y reventas de las que nunca cobran nada.
 ```
