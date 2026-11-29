@@ -64,3 +64,9 @@ Timeline events in /api/verify may now include `"type": "TRANSFER"` (priceHbar n
 
 ## GET /api/stats  (new)
 `{ "artworks": 3, "sales": 2, "resales": 1, "transfers": 0, "volumeHbar": 300, "royaltiesHbar": 20, "platformHbar": 5, "topicMessages": 7 }`
+
+## Round 4 additions to GET /api/verify/:tokenId/:serial
+- `verifications`: number of times this certificate was verified (each verification page load is logged as a `VERIFY` event on HCS, throttled).
+- `registry`: on-chain official-collection check against the `SelloRegistry` smart contract (Hedera Smart Contract Service):
+  `{ "official": true, "artist": "Lucía Ferrer", "contractId": "0.0.789", "hashscanUrl": "https://hashscan.io/testnet/contract/0.0.789" }`
+  or `{ "official": false }` when the token is not registered, or `null` if the check is unavailable.
