@@ -2,6 +2,14 @@
 
 **Track Hedera · VÉRTICE Hackathon (Mendoza)**
 
+**Live demo:** https://sello-hedera.vercel.app · **Sample certificate (resold, royalty paid):** https://sello-hedera.vercel.app/obra/0.0.11655320/1
+
+| Testnet asset | HashScan |
+|---|---|
+| NFT collection (with royalty fees) | https://hashscan.io/testnet/token/0.0.11655320 |
+| HCS provenance topic | https://hashscan.io/testnet/topic/0.0.11655315 |
+| Resale with automatic 10% royalty | https://hashscan.io/testnet/transaction/0.0.11655314@1795911963.655406597 |
+
 Sello turns each physical artwork into a Hedera NFT certificate. Anyone can verify authenticity by
 scanning the QR label on the back of the piece, and **every resale automatically pays the artist a
 royalty**, enforced by Hedera Token Service instead of trust.
@@ -64,6 +72,8 @@ Pages: `/` (home) · `/artista` (certify and list pieces) · `/obra/:tokenId/:se
 ## Architecture
 ```
 public/            static frontend (vanilla HTML/CSS/JS, Spanish UI)
+api/index.js       Vercel serverless entrypoint
+server/app.js      Express app (routes)
 server/config.js   env, keys, network guard
 server/hedera.js   writes: mint, atomic sales, HCS events (SDK)
 server/mirror.js   reads: Mirror Node REST
